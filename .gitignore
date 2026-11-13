@@ -1,0 +1,13 @@
+# dados (recriados pelos scripts de coleta)
+data/**
+!data/*/
+!data/*/.gitkeep
+
+# python / jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ide
+.idea/
+.vscode/
