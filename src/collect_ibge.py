@@ -1,0 +1,151 @@
+import argparse
+from datetime import datetime
+
+import polars as pl
+import requests
+
+from config import IBGE_DIR, IBGE_LOCALITIES_URL, SIDRA_URL, YEARS
+from utils import update_metadata, with_retry
+
+
+# a estimativa anual (6579) não cobre anos de contagem/censo, então esses vêm de outras tabelas
+# (2023 não tem estimativa nem censo, fica de fora e é interpolado na limpeza)
+CENSUS_QUERIES = {
+    2007: 't/793/{level}/v/93/p/2007',
+    2010: 't/1378/{level}/v/93/p/2010/c1/0/c2/0/c287/0/c455/0',
+    2022: 't/4709/{level}/v/93/p/2022'
+}
+ESTIMATE_QUERY = 't/6579/{level}/v/9324/p/{year}'
+
+# n3 = unidade da federação, n6 = município
+LEVELS = {
+    'n3/all': 'uf',
+    'n6/all': 'municipio'
+}
+
+
+def get_json(url):
+
+    response = requests.get(url, timeout=120)
+    response.raise_for_status()
+
+    return response.json()
+
+
+# baixa a população de um ano e nível no formato longo (código, nome, ano, população)
+def fetch_population(year, level, level_name):
+
+    query = CENSUS_QUERIES.get(year, ESTIMATE_QUERY).format(level=level, year=year)
+    url = f'{SIDRA_URL}/{query}'
+    data = with_retry(get_json, url, description=f'população {level_name} {year}')
+
+    # a primeira linha do sidra é o cabeçalho com a descrição das colunas
+    rows = [
+        {
+            'nivel': level_name,
+            'codigo_ibge': row['D1C'],
+            'nome': row['D1N'],
+            'ano': year,
+            'populacao': row['V'],
+            'tabela_sidra': query.split('/')[1]
+        }
+        for row in data[1:]
+    ]
+
+    return rows, url
+
+
+def collect_population(force):
+
+    population_path = IBGE_DIR / 'population.parquet'
+    if population_path.exists() and not force:
+        print("População já coletada, pulando")
+        return None
+
+    rows = []
+    urls = []
+    for year in YEARS:
+        if year == 2023:
+            print("2023: sem estimativa nem censo no IBGE, pulando")
+            continue
+
+        for level, level_name in LEVELS.items():
+            year_rows, url = fetch_population(year, level, level_name)
+            rows.extend(year_rows)
+            urls.append(url)
+            print(f"{year} {level_name}: {len(year_rows)} linhas")
+
+    # população fica como texto na bronze ("-" ou "..." aparecem quando não há valor)
+    df = pl.DataFrame(rows, schema_overrides={'populacao': pl.String})
+    population_path.parent.mkdir(parents=True, exist_ok=True)
+    df.write_parquet(population_path, compression='zstd')
+
+    return population_path, df, f'{SIDRA_URL} ({len(urls)} consultas)'
+
+
+def collect_municipalities(force):
+
+    municipalities_path = IBGE_DIR / 'municipalities.parquet'
+    if municipalities_path.exists() and not force:
+        print("Municípios já coletados, pulando")
+        return None
+
+    data = with_retry(get_json, IBGE_LOCALITIES_URL, description='tabela de municípios')
+
+    # achatando a hierarquia até a uf (municípios novos vêm sem microrregião, só com a região imediata)
+    rows = []
+    for municipality in data:
+        if municipality['microrregiao'] is not None:
+            uf = municipality['microrregiao']['mesorregiao']['UF']
+        else:
+            uf = municipality['regiao-imediata']['regiao-intermediaria']['UF']
+        rows.append({
+            'codigo_ibge': str(municipality['id']),
+            'municipio': municipality['nome'],
+            'uf': uf['sigla'],
+            'uf_nome': uf['nome'],
+            'regiao': uf['regiao']['nome']
+        })
+
+    df = pl.DataFrame(rows)
+    municipalities_path.parent.mkdir(parents=True, exist_ok=True)
+    df.write_parquet(municipalities_path, compression='zstd')
+    print(f"Municípios: {df.height} linhas")
+
+    return municipalities_path, df, IBGE_LOCALITIES_URL
+
+
+def main():
+
+    parser = argparse.ArgumentParser(description='Coleta de população e municípios do IBGE.')
+    parser.add_argument('--force', action='store_true', help='baixa de novo mesmo que já exista')
+    args = parser.parse_args()
+
+    results = [collect_population(args.force), collect_municipalities(args.force)]
+
+    # só atualiza os metadados quando algo foi baixado nesta execução
+    if all(result is None for result in results):
+        return
+
+    rows = []
+    for result in results:
+        if result is None:
+            continue
+
+        path, df, url = result
+        rows.append({
+            'conjunto': path.stem,
+            'data_download': datetime.now().isoformat(timespec='seconds'),
+            'url': url,
+            'arquivo': path.name,
+            'linhas': df.height,
+            'colunas': df.width,
+            'tamanho_parquet_mb': round(path.stat().st_size / 1024 ** 2, 2)
+        })
+
+    update_metadata(rows, 'IBGE')
+
+
+if __name__ == '__main__':
+
+    main()
