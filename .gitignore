@@ -11,3 +11,6 @@ __pycache__/
 # ide
 .idea/
 .vscode/
+
+# arquivo intermediário da geração dos relatórios
+reports/*.docx
