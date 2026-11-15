@@ -2,18 +2,20 @@
 
 Projeto de Big Data (Etapa 1) que percorre o ciclo inicial de dados com os acidentes registrados pela PRF nas rodovias federais: coleta, análise exploratória, limpeza e visualização. A base cobre todas as UFs de 2007 a 2025 (7,4 milhões de linhas), com foco das análises no Paraná, e é integrada com a população e a tabela de municípios do IBGE.
 
-Até agora estão prontas as três primeiras etapas, ou seja, a proposta, a coleta (base bruta em Parquet, metadados e dicionário de dados) e a análise exploratória, que termina com a lista priorizada de problemas de qualidade.
+Até agora estão prontas as quatro primeiras etapas, ou seja, a proposta, a coleta (base bruta em Parquet, metadados e dicionário de dados), a análise exploratória, que termina com a lista priorizada de problemas de qualidade, e a limpeza, que gera a base tratada e o log de decisões.
 
 ## Estrutura
 
 ```
 data/
   bronze/          dados brutos em parquet (recriados pelos scripts, não vão pro repositório)
-  silver/          base tratada (próxima etapa)
-  gold/            agregações para as análises (próxima etapa)
+  silver/          base tratada: people (1 linha por pessoa), accidents (1 linha por acidente),
+                   accident_causes (causas e tipos do 2017+) e population (2023 interpolado)
+  gold/            taxas por 100 mil hab. por UF e por município e ano
 notebooks/
   01_collection.ipynb   volume coletado e comparação CSV x Parquet
   02_eda.ipynb          análise exploratória e diagnóstico de qualidade
+  03_cleaning.ipynb     roda a limpeza, mostra o log e confere a silver
 src/
   config.py             caminhos, anos e ids das fontes
   utils.py              retry, hash e metadados
@@ -21,11 +23,17 @@ src/
   plot_style.py         paleta e estilo dos gráficos
   collect_prf.py        coleta dos acidentes da PRF
   collect_ibge.py       coleta da população e dos municípios do IBGE
+  mappings.py           harmonização das categorias e correção de municípios
+  cleaning.py           etapas de limpeza (uma função por decisão do log)
+  build_silver.py       gera a silver e a gold a partir da bronze
+tests/                  testes das regras de limpeza (pytest)
 reports/
   proposal.pdf              ficha da proposta (tema, fontes, recorte, perguntas, volume)
   data_dictionary.pdf       dicionário de dados em português
   collection_metadata.csv   metadados da coleta (gerado pelos scripts)
   quality_issues.csv        lista priorizada de problemas de qualidade (gerada pela EDA)
+  cleaning_log.csv          log de limpeza: problema, decisão, justificativa e linhas afetadas
+  cleaning_before_after_*.csv   ausentes e categorias antes e depois da limpeza
   markdown/                 versão em markdown dos PDFs, com o mesmo texto
 docs/                   enunciado do trabalho
 ```
@@ -54,12 +62,22 @@ O `collect_prf.py` lê a página de dados abertos da PRF, encontra o link do Goo
 
 A coleta completa leva por volta de 2 minutos e ocupa cerca de 2,9 GB em disco (ZIP, CSV e Parquet), sendo que o Parquet sozinho tem 134 MB.
 
-3. Rodar os notebooks, na ordem:
+3. Gerar a base tratada (silver e gold) e o log de limpeza:
+
+```bash
+python src/build_silver.py
+pytest
+```
+
+A limpeza lê a bronze um ano por vez, então usa pouca memória, e leva por volta de 30 segundos.
+
+4. Rodar os notebooks, na ordem:
 
 ```bash
 cd notebooks
 jupyter nbconvert --to notebook --execute --inplace 01_collection.ipynb
 jupyter nbconvert --to notebook --execute --inplace 02_eda.ipynb
+jupyter nbconvert --to notebook --execute --inplace 03_cleaning.ipynb
 ```
 
 A EDA lê a base em modo lazy do polars, ou seja, só os agregados vão para a memória. Ela leva por volta de 1 minuto e usa no máximo cerca de 6 GB de RAM.
