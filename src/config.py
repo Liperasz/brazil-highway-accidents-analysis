@@ -65,3 +65,66 @@ IBGE_LOCALITIES_URL = 'https://servicodados.ibge.gov.br/api/v1/localidades/munic
 
 # tentativas de download antes de desistir
 MAX_RETRIES = 5
+
+# textos que a prf usa para dizer que o valor não existe (comparados depois de tirar os espaços)
+MISSING_TOKENS = ['', 'NA', '(null)', 'Não Informado', 'Ignorado', 'Ignorada', 'Inválido', 'I']
+
+# tipo que cada coluna deve ter depois da limpeza (vem do dicionário de dados)
+EXPECTED_TYPES = {
+    'id': 'Int64',
+    'pesid': 'Int64',
+    'data_inversa': 'Date',
+    'dia_semana': 'Categorical',
+    'horario': 'Time',
+    'uf': 'Categorical',
+    'br': 'Int16',
+    'km': 'Float32',
+    'municipio': 'String',
+    'causa_principal': 'Boolean',
+    'causa_acidente': 'Categorical',
+    'ordem_tipo_acidente': 'Int8',
+    'tipo_acidente': 'Categorical',
+    'classificacao_acidente': 'Categorical',
+    'fase_dia': 'Categorical',
+    'sentido_via': 'Categorical',
+    'condicao_metereologica': 'Categorical',
+    'tipo_pista': 'Categorical',
+    'tracado_via': 'String',
+    'uso_solo': 'Categorical',
+    'id_veiculo': 'Int64',
+    'tipo_veiculo': 'Categorical',
+    'marca': 'String',
+    'ano_fabricacao_veiculo': 'Int16',
+    'tipo_envolvido': 'Categorical',
+    'estado_fisico': 'Categorical',
+    'idade': 'Int16',
+    'sexo': 'Categorical',
+    'ilesos': 'Boolean',
+    'feridos_leves': 'Boolean',
+    'feridos_graves': 'Boolean',
+    'mortos': 'Boolean',
+    'latitude': 'Float64',
+    'longitude': 'Float64',
+    'regional': 'Categorical',
+    'delegacia': 'Categorical',
+    'uop': 'Categorical',
+    'nacionalidade': 'Categorical',
+    'naturalidade': 'String'
+}
+
+# caixa que contém o território brasileiro (usada pra achar coordenadas impossíveis)
+BRAZIL_BOUNDS = {
+    'lat_min': -33.8,
+    'lat_max': 5.3,
+    'lon_min': -74.0,
+    'lon_max': -28.8
+}
+
+UF_REGIONS = {
+    'AC': 'Norte', 'AP': 'Norte', 'AM': 'Norte', 'PA': 'Norte', 'RO': 'Norte', 'RR': 'Norte', 'TO': 'Norte',
+    'AL': 'Nordeste', 'BA': 'Nordeste', 'CE': 'Nordeste', 'MA': 'Nordeste', 'PB': 'Nordeste',
+    'PE': 'Nordeste', 'PI': 'Nordeste', 'RN': 'Nordeste', 'SE': 'Nordeste',
+    'DF': 'Centro-Oeste', 'GO': 'Centro-Oeste', 'MT': 'Centro-Oeste', 'MS': 'Centro-Oeste',
+    'ES': 'Sudeste', 'MG': 'Sudeste', 'RJ': 'Sudeste', 'SP': 'Sudeste',
+    'PR': 'Sul', 'RS': 'Sul', 'SC': 'Sul'
+}
