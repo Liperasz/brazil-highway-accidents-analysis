@@ -1,0 +1,15 @@
+prioridade,problema,colunas,conjunto,linhas_afetadas,impacto,acao_sugerida,pct
+1,Granularidade diferente: no 2017+ cada pessoa se repete por causa e tipo de acidente,"id, pesid, causa_acidente, tipo_acidente",all_causes,2561026,alto,Gerar a visão por pessoa (causa principal e ordem 1) e guardar as causas e tipos numa tabela à parte,62.92
+2,"Categorias com grafias diferentes entre os sistemas (Morto x Óbito, Ceu Claro x Céu Claro, Ignorada x Ignorado, M x Masculino)","estado_fisico, fase_dia, tipo_acidente, causa_acidente, condicao_metereologica, sexo, uso_solo",by_person,3369428,alto,Mapear as categorias antigas para as do BAT e tirar os espaços sobrando,100.0
+3,"Ausentes escritos como texto (NA, (null), Não Informado, Ignorado, Inválido, -1, vazio)",várias,ambos,2643607,alto,Converter todos para nulo (contagem = linhas com pelo menos uma coluna ausente),35.53
+4,"Data em 3 formatos, com 2016 em dd/mm/aa",data_inversa,by_person,216261,alto,Converter pelo tamanho do texto pra não virar o ano 16,6.42
+5,"Aumento de ausentes em idade, sexo e estado físico a partir de 2017","idade, sexo, estado_fisico",all_causes,628052,alto,Manter como categoria própria e avisar o viés nas análises de perfil,15.43
+6,"Idade impossível (acima de 110, ano digitado no lugar da idade)",idade,ambos,5470,médio,Transformar em nulo,0.07
+7,Municípios da PRF que não casam com o IBGE (nomes antigos e grafias),"municipio, uf",ambos,39020,médio,Tabela de correspondência manual para os nomes restantes,0.52
+8,"População sem 2023 e com ""..."" para municípios que não existiam",populacao,ibge,29,médio,"Interpolar 2023 e tratar ""..."" como nulo",
+9,"Ano de fabricação inválido (0, futuro em relação ao acidente ou muito antigo)",ano_fabricacao_veiculo,ambos,209596,baixo,Transformar em nulo,2.82
+10,Km com ponto ou vírgula e valores acima de 1500,km,ambos,623,baixo,Padronizar o decimal e marcar km impossível como nulo,0.01
+11,Coordenadas fora do Brasil,"latitude, longitude",all_causes,183,baixo,Transformar em nulo,0.0
+12,Pessoa repetida (mesmo id e pesid) no 2007-2016,"id, pesid",by_person,182,baixo,Manter só uma linha por pessoa,0.01
+13,UF registrada como (null),uf,by_person,31,baixo,Remover (não dá pra localizar o acidente),0.0
+14,Linhas de veículo sem pessoa (pesid NA) no 2017+,"pesid, tipo_envolvido, estado_fisico",all_causes,387143,baixo,"Separar numa tabela de veículos, fora da base por pessoa",9.51
