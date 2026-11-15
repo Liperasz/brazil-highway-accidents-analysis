@@ -63,6 +63,12 @@ YEARS = sorted(year for dataset in PRF_DATASETS.values() for year in dataset['ye
 SIDRA_URL = 'https://apisidra.ibge.gov.br/values'
 IBGE_LOCALITIES_URL = 'https://servicodados.ibge.gov.br/api/v1/localidades/municipios'
 
+# malhas (geojson) pros mapas: ufs do brasil e municípios do paraná
+IBGE_MESH_URLS = {
+    'uf': 'https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo+json&intrarregiao=UF&qualidade=minima',
+    'municipios_pr': 'https://servicodados.ibge.gov.br/api/v3/malhas/estados/41?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima'
+}
+
 # tentativas de download antes de desistir
 MAX_RETRIES = 5
 

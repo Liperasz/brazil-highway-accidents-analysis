@@ -20,3 +20,5 @@ PRF,by_person,2013,2026-11-12T23:40:25,https://drive.google.com/uc?id=1-zd3x9aTH
 PRF,by_person,2014,2026-11-12T23:40:31,https://drive.google.com/uc?id=1qmCExfnS3nTYIZhDdJblJnn0jlTLWR3K,acidentes2014.csv,latin-1,",",368506,28,12.74,117.4,7.19,27ce29923a219a96cea0d1dd49c7ed0657cf941d0930780642f567065a214d7e
 PRF,by_person,2015,2026-11-12T23:40:36,https://drive.google.com/uc?id=1oisqFB_DD3jAChYxBmiyQVR9WrGOwvQt,acidentes2015.csv,latin-1,",",269052,28,9.14,85.83,5.32,d5448e015c77d393a1217c2c6acdf01dd5451a0d57e538c027bb421ab5f797e4
 PRF,by_person,2016,2026-11-12T23:40:39,https://drive.google.com/uc?id=1zaBGNLk50krRVOxZmB-kfJl6zSOTdmMP,acidentes2016_atual.csv,latin-1,;,216261,28,6.64,59.35,4.36,4fe3c09e00476fff8ac854aa9706451b99a402e601075b872c425fdbf318a8be
+IBGE,uf,,2026-11-15T20:31:39,https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo+json&intrarregiao=UF&qualidade=minima,uf.geojson,,,27,1,,,0.1,
+IBGE,municipios_pr,,2026-11-15T20:31:39,https://servicodados.ibge.gov.br/api/v3/malhas/estados/41?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima,municipios_pr.geojson,,,399,1,,,0.2,

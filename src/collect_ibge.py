@@ -1,10 +1,11 @@
 import argparse
+import json
 from datetime import datetime
 
 import polars as pl
 import requests
 
-from config import IBGE_DIR, IBGE_LOCALITIES_URL, SIDRA_URL, YEARS
+from config import IBGE_DIR, IBGE_LOCALITIES_URL, IBGE_MESH_URLS, SIDRA_URL, YEARS
 from utils import update_metadata, with_retry
 
 
@@ -115,13 +116,49 @@ def collect_municipalities(force):
     return municipalities_path, df, IBGE_LOCALITIES_URL
 
 
+def get_geojson(url):
+
+    response = requests.get(url, timeout=120)
+    response.raise_for_status()
+
+    # confere se veio um geojson de verdade antes de salvar
+    data = response.json()
+    if data.get('type') != 'FeatureCollection':
+        raise ValueError('resposta não é um GeoJSON')
+
+    return data
+
+
+# malhas das ufs e dos municípios do paraná pros mapas coropléticos
+def collect_meshes(force):
+
+    results = []
+    for name, url in IBGE_MESH_URLS.items():
+        mesh_path = IBGE_DIR / 'geo' / f'{name}.geojson'
+        if mesh_path.exists() and not force:
+            print(f"Malha {name} já coletada, pulando")
+            results.append(None)
+            continue
+
+        data = with_retry(get_geojson, url, description=f'malha {name}')
+        mesh_path.parent.mkdir(parents=True, exist_ok=True)
+        mesh_path.write_text(json.dumps(data))
+
+        # só os códigos das áreas, pra registrar linhas e colunas nos metadados
+        df = pl.DataFrame([feature['properties'] for feature in data['features']])
+        print(f"Malha {name}: {df.height} áreas")
+        results.append((mesh_path, df, url))
+
+    return results
+
+
 def main():
 
     parser = argparse.ArgumentParser(description='Coleta de população e municípios do IBGE.')
     parser.add_argument('--force', action='store_true', help='baixa de novo mesmo que já exista')
     args = parser.parse_args()
 
-    results = [collect_population(args.force), collect_municipalities(args.force)]
+    results = [collect_population(args.force), collect_municipalities(args.force)] + collect_meshes(args.force)
 
     # só atualiza os metadados quando algo foi baixado nesta execução
     if all(result is None for result in results):
