@@ -171,5 +171,86 @@ MUNICIPALITY_FIXES = {
     ('SC', 'BARRA DO SUL'): 'Balneário Barra do Sul',
     ('SE', 'AMPARO DE SAO FRANCISCO'): 'Amparo do São Francisco',
     ('PB', 'SAO DOMINGOS DE POMBAL'): 'São Domingos',
-    ('PB', 'SANTAREM'): 'Joca Claudino'
+    ('PB', 'SANTAREM'): 'Joca Claudino',
+    ('RJ', 'CAMPOS DOS GOITACAZES'): 'Campos dos Goytacazes',
+    ('SE', 'ITAPORANGA D AJUDA'): "Itaporanga d'Ajuda",
+    ('BA', 'LUIZ EDUARDO MAGALHAES'): 'Luís Eduardo Magalhães',
+    ('BA', 'CONCEICAO DE FEIRA'): 'Conceição da Feira',
+    ('MG', 'GOUVEA'): 'Gouveia',
+    ('RO', 'NOVA DO MAMORE'): 'Nova Mamoré',
+    ('RO', 'ALVORADA DO OESTE'): "Alvorada D'Oeste",
+    ('SC', 'HERVAL DO OESTE'): "Herval d'Oeste",
+    ('PR', 'PEROLA DO OESTE'): "Pérola d'Oeste",
+    ('MT', 'CONQUISTA DO OESTE'): "Conquista D'Oeste",
+    ('MT', 'MIRASSOL DO OESTE'): "Mirassol d'Oeste",
+    ('MT', 'GLORIA DO OESTE'): "Glória D'Oeste",
+    ('MT', 'VILA BELA SANTISSIMA TRINDADE'): 'Vila Bela da Santíssima Trindade',
+    ('AL', 'TANQUE D ARCA'): "Tanque d'Arca",
+    ('PB', 'OLHO D AGUA'): "Olho d'Água",
+    ('MA', 'OLHO D AGUA DAS CUNHAS'): "Olho d'Água das Cunhãs"
+}
+
+
+# ---- multas da PRF -------------------------------------------------------------------------------------------
+
+# cabeçalho original (2007-2025) -> nome canônico; None = coluna ignorada no silver
+FINES_COLUMN_MAP = {
+    'dat_infracao': 'data', 'Data da Infração (DD/MM/AAAA)': 'data',
+    'hora': 'hora', 'Hora Infração': 'hora',
+    'Número do Auto': 'numero_auto',
+    'tip_abordagem': 'abordagem', 'Indicador de Abordagem': 'abordagem',
+    'ind_veiculo_estrangeiro': 'veiculo_estrangeiro', 'Indicador Veiculo Estrangeiro': 'veiculo_estrangeiro',
+    'uf_infracao': 'uf', 'UF Infração': 'uf',
+    'num_br_infracao': 'br', 'BR Infração': 'br',
+    'num_km_infracao': 'km', 'Km Infração': 'km',
+    'nom_municipio': 'municipio', 'Município': 'municipio',
+    'cod_infracao': 'codigo_infracao', 'Código da Infração': 'codigo_infracao',
+    'descricao_abreviada': 'descricao', 'Descrição Abreviada Infração': 'descricao',
+    'enquadramento': 'enquadramento', 'Enquadramento da Infração': 'enquadramento',
+    'med_considerada': 'medicao_considerada', 'Medição Considerada': 'medicao_considerada',
+    'exc_verificado': 'excesso_verificado', 'Excesso Verificado': 'excesso_verificado',
+    'especie': 'especie', 'Descrição Especie Veículo': 'especie',
+    'Descrição Tipo Veículo': 'tipo_veiculo',
+    # ignoradas
+    'ind_assinou_auto': None, 'Assinatura do Auto': None,
+    'ind_sentido_trafego': None, 'Sentido Trafego': None,
+    'uf_placa': None, 'UF Placa': None,
+    'data_inicio_vigencia': None, 'Início Vigência da Infração': None,
+    'data_fim_vigencia': None, 'Fim Vigência Infração': None,
+    'med_realizada': None, 'Medição Infração': None,
+    'nome_veiculo_marca': None, 'Descrição Marca Veículo': None,
+    'nom_modelo_veiculo': None, 'Descrição Modelo Veiculo': None,
+    'Qtd Infrações': None
+}
+
+# artigo do CTB (com inciso quando preciso) -> grupo do Anuário; a busca tenta "artigo inciso" e depois só "artigo"
+INFRACAO_GRUPO = {
+    '218': 'Velocidade',
+    '165': 'Alcoolemia',
+    '165-A': 'Alcoolemia',
+    '165 B': 'Demais',
+    '191': 'Ultrapassagem',
+    '199': 'Ultrapassagem',
+    '202': 'Ultrapassagem',
+    '203': 'Ultrapassagem',
+    '211': 'Ultrapassagem',
+    '244 I': 'Capacete',
+    '244 II': 'Capacete',
+    '244 X': 'Capacete',
+    '244 XI': 'Capacete',
+    '167': 'Cinto'
+}
+
+# tipo do veículo (multas 2022+ em caixa alta sem acento e acidentes no vocabulário BAT), comparado sem acento nem caixa;
+# especie (PASSAGEIRO, CARGA...) NÃO entra aqui: é categoria do CTB, não tipo de veículo
+VEICULO_GRUPO = {
+    'AUTOMOVEL': 'Automóvel',
+    'MOTOCICLETA': 'Motocicleta', 'MOTOCICLO': 'Motocicleta', 'MOTONETA': 'Motocicleta', 'CICLOMOTOR': 'Motocicleta',
+    'CAMINHAO': 'Caminhão', 'CAMINHAO TRATOR': 'Caminhão', 'CAMINHAO TANQUE': 'Caminhão', 'SEMI REBOQUE': 'Caminhão', 'SEMIREBOQUE': 'Caminhão',
+    'ONIBUS': 'Ônibus', 'MICROONIBUS': 'Ônibus', 'MICRO ONIBUS': 'Ônibus',
+    'CAMINHONETE': 'Utilitário', 'CAMINHONETA': 'Utilitário', 'CAMIONETA': 'Utilitário', 'UTILITARIO': 'Utilitário',
+    'BICICLETA': 'Bicicleta',
+    'REBOQUE': 'Outros', 'MOTOR CASA': 'Outros', 'TRATOR DE RODAS': 'Outros', 'TRATOR DE ESTEIRA': 'Outros', 'TRATOR DE ESTEIRAS': 'Outros',
+    'TRATOR MISTO': 'Outros', 'TRICICLO': 'Outros', 'QUADRICICLO': 'Outros', 'BONDE': 'Outros', 'TREM BONDE': 'Outros', 'CHARRETE': 'Outros',
+    'CARROCA': 'Outros', 'CARROCA CHARRETE': 'Outros', 'CARRO DE MAO': 'Outros', 'SIDE CAR': 'Outros', 'CHASSI PLATAFORMA': 'Outros', 'OUTROS': 'Outros'
 }

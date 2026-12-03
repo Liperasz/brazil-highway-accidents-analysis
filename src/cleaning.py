@@ -92,6 +92,66 @@ STEPS = {
         'População sem 2023 e com "..." para municípios que não existiam',
         'Interpolação linear de 2023 por localidade; "..." convertido para nulo',
         'O IBGE não publicou estimativa nem censo para 2023, e a população varia de forma suave entre 2022 e 2024'
+    ),
+    'multa_colunas': (
+        'Cabeçalhos das multas com 49 grafias para 26 colunas, ordem diferente e colunas que existem só em alguns anos',
+        'Mapa FINES_COLUMN_MAP (cabeçalho original para nome canônico), leitura por nome e coluna ausente preenchida com nulo',
+        'Sem o mapa o schema quebra a cada grupo de layout (2007-2014, 2015-2016, 2017-2018, 2019, 2020, 2021, 2022-2025)'
+    ),
+    'multa_especie_tipo': (
+        'especie é a categoria do CTB (PASSAGEIRO, CARGA...) e não o tipo do veículo; o tipo real só existe a partir de 2022',
+        'veiculo_grupo vem de tipo_veiculo (2022+) e fica nulo em 2007-2021; a espécie continua como coluna',
+        'Inferir moto ou automóvel por marca ou modelo erraria muito (a mesma marca faz carro e moto)'
+    ),
+    'multa_enquadramento_formatos': (
+        'Enquadramento em dois formatos ("218 I" e "art. 218, I", mais "art, 165") a partir de ago/2024',
+        'Artigo e inciso extraídos com expressão que aceita os dois formatos antes de agrupar em infracao_grupo',
+        'Sem isso cerca de 40% das multas de ago/2024 a 2025 cairiam em "Demais"'
+    ),
+    'multa_ausentes_texto': (
+        'Ausentes escritos de vários jeitos (vazio, NA, N/I, Não informado, NAO INFORMADO, -1)',
+        'Todos convertidos para nulo, depois de tirar os espaços sobrando',
+        'O mesmo significado escrito de vários jeitos impede contar ausentes e cria categorias falsas'
+    ),
+    'multa_2024_sem_junho': (
+        'Ano 2024 sem o mês de junho na fonte (-8,2% contra o Anuário) e 2023 com +2,0% sem explicação',
+        'Mantidos como estão e documentados; nada é imputado',
+        'Não há como recuperar o mês; comparações anuais de 2024 precisam de ressalva'
+    ),
+    'multa_hora': (
+        'hora ausente em 2007-2014 e, de 2019 em diante, só a hora inteira (sem minutos)',
+        'hora como inteiro de 0 a 23, nula quando ausente ou inválida; minutos descartados',
+        'A distribuição por hora é plausível, então 0 h é hora real; análise por hora só de 2015 em diante'
+    ),
+    'multa_estrangeiro_abordagem': (
+        'veiculo_estrangeiro muda de significado em 2022 (S/N vira país da placa) e abordagem usa S/C',
+        'veiculo_estrangeiro verdadeiro se S ou país fora de BR, N e 99; abordagem verdadeira se C',
+        'Mantém a série comparável; S = sem abordagem (fiscalização eletrônica, cerca de 98% das multas de velocidade)'
+    ),
+    'multa_municipio': (
+        'Município das multas que não casa com o IBGE (Campos dos Goytacazes, Itaporanga d Ajuda, D Oeste...)',
+        'Tabela de correção MUNICIPALITY_FIXES ampliada; o que sobrar fica com codigo_ibge nulo',
+        'Reaproveita a regra dos acidentes; 98,8% a 99,99% das linhas já casam'
+    ),
+    'multa_duplicadas': (
+        'Linhas repetidas por (numero_auto, codigo_infracao, enquadramento) em 2019+ e linhas idênticas nos anos sem número do auto',
+        'Removida só a repetição por (numero_auto, codigo_infracao, enquadramento); linhas idênticas sem número do auto são mantidas e só contadas',
+        'Sem chave não dá para saber se é repetição ou infração simultânea no mesmo ponto'
+    ),
+    'multa_br_km': (
+        'BR 0 ou acima de 500 e km acima de 1500',
+        'Convertidos para nulo; km 0 é mantido; km_inicio = piso de km/10 vezes 10',
+        'São valores impossíveis e raros; km 0 é o início da rodovia'
+    ),
+    'multa_medicao': (
+        'Medição Infração muda de significado (velocidade medida até 2018, tipo de medição de 2019 em diante) e Qtd Infrações é sempre 1',
+        'Colunas ignoradas; ficam medicao_considerada e excesso_verificado (não numéricos viram nulo)',
+        'Não são comparáveis entre os grupos de layout; contar linhas equivale a contar infrações'
+    ),
+    'multa_aspas': (
+        'Uma linha com aspas sem fechar em infraçoes2024_12b.csv',
+        'Lida com leitor tolerante (PERMISSIVE) no Spark',
+        'Um leitor estrito derruba o arquivo inteiro por causa de uma linha'
     )
 }
 
