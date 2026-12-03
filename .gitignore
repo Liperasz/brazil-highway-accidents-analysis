@@ -14,3 +14,9 @@ __pycache__/
 
 # arquivo intermediário da geração dos relatórios
 reports/*.docx
+
+# parte 2
+.env
+.streamlit/secrets.toml
+warehouse/results/
+metastore_db/

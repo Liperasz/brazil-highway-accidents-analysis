@@ -1,0 +1,142 @@
+# Ambiente da Parte 2. Perfis: cluster (HDFS + YARN + Spark), serving (Postgres + Mongo), app (Streamlit).
+# Uso: docker compose --profile cluster up -d --build
+
+x-hadoop: &hadoop
+  build:
+    context: .
+    dockerfile: docker/spark-client/Dockerfile
+  image: prf-hadoop-spark:latest
+  profiles: [cluster]
+  restart: unless-stopped
+
+services:
+  namenode:
+    <<: *hadoop
+    command: ["namenode"]
+    hostname: namenode
+    mem_limit: 1536m
+    ports: ["127.0.0.1:9870:9870"]
+    volumes:
+      - ./docker/hadoop/config:/etc/hadoop-conf:ro
+      - ./data:/data:ro
+      - namenode-data:/hadoop/dfs/name
+    environment: &hadoop-env
+      HADOOP_CONF_DIR: /etc/hadoop-conf
+      HADOOP_HEAPSIZE_MAX: 1g
+
+  resourcemanager:
+    <<: *hadoop
+    command: ["resourcemanager"]
+    hostname: resourcemanager
+    mem_limit: 1536m
+    ports: ["127.0.0.1:8088:8088"]
+    depends_on: [namenode]
+    volumes:
+      - ./docker/hadoop/config:/etc/hadoop-conf:ro
+    environment: *hadoop-env
+
+  worker1:
+    <<: *hadoop
+    command: ["worker"]
+    hostname: worker1
+    mem_limit: 3584m
+    depends_on: [namenode, resourcemanager]
+    volumes:
+      - ./docker/hadoop/config:/etc/hadoop-conf:ro
+      - worker1-data:/hadoop/dfs/data
+    environment:
+      <<: *hadoop-env
+      HADOOP_HEAPSIZE_MAX: 512m
+
+  worker2:
+    <<: *hadoop
+    command: ["worker"]
+    hostname: worker2
+    mem_limit: 3584m
+    depends_on: [namenode, resourcemanager]
+    volumes:
+      - ./docker/hadoop/config:/etc/hadoop-conf:ro
+      - worker2-data:/hadoop/dfs/data
+    environment:
+      <<: *hadoop-env
+      HADOOP_HEAPSIZE_MAX: 512m
+
+  spark-client:
+    <<: *hadoop
+    command: ["sleep", "infinity"]
+    hostname: spark-client
+    mem_limit: 2g
+    depends_on: [namenode, resourcemanager]
+    ports: ["127.0.0.1:4040:4040"]
+    volumes:
+      - .:/workspace
+      - ./docker/hadoop/config:/etc/hadoop-conf:ro
+      - ./docker/hadoop/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - spark-metastore:/metastore
+    environment:
+      HADOOP_CONF_DIR: /etc/hadoop-conf
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DB: ${PG_DB:-prf}
+      PG_ADMIN_USER: ${PG_ADMIN_USER:-prf_admin}
+      PG_ADMIN_PASSWORD: ${PG_ADMIN_PASSWORD:-}
+      MONGO_URI_WRITER: mongodb://${MONGO_WRITER_USER:-carga}:${MONGO_WRITER_PASSWORD:-}@mongo:27017/dw_acidentes_prf
+
+  postgres:
+    image: postgres:17
+    profiles: [serving]
+    restart: unless-stopped
+    mem_limit: 2g
+    ports: ["127.0.0.1:5432:5432"]
+    environment:
+      POSTGRES_DB: ${PG_DB:-prf}
+      POSTGRES_USER: ${PG_ADMIN_USER:-prf_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?defina no .env}
+      PG_READER_USER: ${PG_READER_USER:-painel}
+      PG_READER_PASSWORD: ${PG_READER_PASSWORD:?defina no .env}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./docker/postgres/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+
+  mongo:
+    image: mongo:8
+    profiles: [serving]
+    restart: unless-stopped
+    mem_limit: 3g
+    command: ["--wiredTigerCacheSizeGB", "1.5"]
+    ports: ["127.0.0.1:27017:27017"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?defina no .env}
+      MONGO_WRITER_USER: ${MONGO_WRITER_USER:-carga}
+      MONGO_WRITER_PASSWORD: ${MONGO_WRITER_PASSWORD:?defina no .env}
+      MONGO_READER_USER: ${MONGO_READER_USER:-painel}
+      MONGO_READER_PASSWORD: ${MONGO_READER_PASSWORD:?defina no .env}
+    volumes:
+      - mongo-data:/data/db
+      - ./docker/mongo/01-init.js:/docker-entrypoint-initdb.d/01-init.js:ro
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    profiles: [app]
+    mem_limit: 512m
+    ports: ["127.0.0.1:8501:8501"]
+    volumes:
+      - .:/workspace
+    environment:
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DB: ${PG_DB:-prf}
+      PG_READER_USER: ${PG_READER_USER:-painel}
+      PG_READER_PASSWORD: ${PG_READER_PASSWORD:-}
+      MONGO_URI_READER: mongodb://${MONGO_READER_USER:-painel}:${MONGO_READER_PASSWORD:-}@mongo:27017/dw_acidentes_prf
+
+volumes:
+  namenode-data:
+  worker1-data:
+  worker2-data:
+  spark-metastore:
+  pg-data:
+  mongo-data:

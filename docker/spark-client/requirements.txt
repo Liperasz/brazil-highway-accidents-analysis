@@ -1,0 +1,15 @@
+# pyspark vem do próprio Spark 3.5.6 da imagem (PYTHONPATH em /opt/spark/python), sem duplicar 300 MB via pip
+jupyter==1.1.1
+ipykernel==7.4.0
+nbconvert
+polars==2.1.0
+pandas==3.1.1
+pyarrow==26.0.1
+psycopg[binary]
+pymongo
+psutil
+requests==2.34.2
+matplotlib==3.11.2
+seaborn==0.13.2
+geopandas==1.2.0
+plotly

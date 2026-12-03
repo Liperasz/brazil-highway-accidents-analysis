@@ -99,6 +99,30 @@ python reports/source/to_md.py reports/source/final_report.json reports/markdown
 
 O mesmo vale para `proposal.json` e `data_dictionary.json`. O arquivo .docx intermediário pode ser apagado depois.
 
+## Ambiente da Parte 2
+
+A Parte 2 roda em Docker Compose (Docker 29, Compose v5), com três perfis. Todas as portas ficam presas em `127.0.0.1`. Copie `.env.example` para `.env` e troque as senhas antes de subir.
+
+```bash
+docker compose --profile cluster up -d --build     # HDFS + YARN + spark-client
+docker compose --profile serving up -d             # PostgreSQL + MongoDB
+docker compose --profile app up -d --build         # Streamlit em http://localhost:8501
+```
+
+| Serviço | Perfil | Versão | RAM | Porta |
+|---|---|---|---|---|
+| namenode (HDFS, `dfs.replication=2`) | cluster | Hadoop 3.4.1 | 1,5 GB | 9870 (UI) |
+| resourcemanager (YARN) | cluster | Hadoop 3.4.1 | 1,5 GB | 8088 (UI) |
+| worker1, worker2 (datanode + nodemanager, 3 GB e 3 vcores cada para o YARN) | cluster | Hadoop 3.4.1 | 3,5 GB cada | - |
+| spark-client (repo em `/workspace`, Derby no volume `spark-metastore`) | cluster | Spark 3.5.6, Python 3.11, Java 17 | 2 GB | 4040 |
+| postgres (banco `prf`, schema `dw`, papel somente leitura `painel`) | serving | PostgreSQL 17 | 2 GB | 5432 |
+| mongo (banco `dw_acidentes_prf`, usuários `carga` e `painel`) | serving | MongoDB 8 (cache WiredTiger 1,5 GB) | 3 GB | 27017 |
+| app | app | Python 3.11 + Streamlit | 512 MB | 8501 |
+
+Os nós Hadoop e o spark-client usam a mesma imagem (`docker/spark-client/Dockerfile`), porque o Python do driver precisa existir também nos executores. O `data/` do repositório fica montado somente leitura em `/data` no namenode, para o `hdfs dfs -put`. A configuração do Hadoop está em `docker/hadoop/config`. Total do perfil cluster: cerca de 12 GB de limite de RAM, então o perfil serving só deve subir depois de `docker compose --profile cluster down`.
+
+Teste rápido do cluster: `docker compose exec spark-client spark-submit --master yarn --num-executors 2 /opt/spark/examples/src/main/python/pi.py 20`.
+
 ## Fontes
 
 - PRF, Dados Abertos: https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf
