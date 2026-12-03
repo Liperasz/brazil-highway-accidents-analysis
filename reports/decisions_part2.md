@@ -52,3 +52,9 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 - Latência de rede não é medida (bancos locais); compara-se tempo do servidor e tempo total.
 - Junho de 2024 ausente na fonte das multas; 2023 com 2% a mais que o Anuário.
 - Tipo de veículo das multas só existe a partir de 2022.
+
+## Acidentes: ajustes na Parte 2
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 31 | 2026-12-03 | As 17 novas correções de município (achadas na EDA das multas) também valem para os acidentes; a silver da Parte 1 é regerada e serve de referência para validar a silver do Spark | Mesma tabela de correção para as duas fontes; aumenta o casamento com o IBGE sem mudar nenhuma outra regra | Execução |
