@@ -56,6 +56,34 @@ PRF_DATASETS = {
     }
 }
 
+# multas da prf (parte 2): um arquivo anual por ano, de 2007 a 2025 (2026 incompleto fica de fora)
+# o título na página é "Documento CSV de multas AAAA"; ids fixos conferidos na página em 03/12/2026
+PRF_FINES = {
+    'label': 'multas',
+    'years': list(range(2007, 2026)),
+    'fallback_ids': {
+        2007: '1OIeexP-0cJpJQfAG6cWjPddXW0z4SXTU',
+        2008: '1EK7WwXqcdauwIM2n8Aurat4E4yO1SVyv',
+        2009: '1MODOWfGFIyFdDLWRFWVdjPYX6M5ZGgcO',
+        2010: '1I8s6x8jHDJZZ0QqIv49DT49GhR90kklW',
+        2011: '18cXQ3TNm4QMBCfLpFOI-ddShTPD6LRWq',
+        2012: '1k-yqSlq80JNmpGR7-tmRsuVYwxyy6JTD',
+        2013: '1GKNSZ2-7D-aqZM1bn5qUk6YKAQLjd-24',
+        2014: '1133HkHiaS9R-xs2ZU1y2yP8ffWClG9nS',
+        2015: '1WNiU50NvZVKkEbpE-xIM_NlNFiHpQKtB',
+        2016: '1-MG0CS-1hNe_TtPKiT7xFgbt0yPNTjgA',
+        2017: '1ZvDMNXox-R5xYvKKeT4wwCMro5Lz09VO',
+        2018: '1eeGZv7CUzSYS1KTq4If0QLOmaoQ8J3zB',
+        2019: '1R5LiAULtB22HP0EkG8GSwzTTSAvbp35L',
+        2020: '1e9DfwTd4DlQ57Wl0zGx3pvBBTuq07sUW',
+        2021: '1kgHHk0lurTuu4ZEn4Vhfo5W0ejOvDnZJ',
+        2022: '1-oY2e1W4cjmbZCgdcGnmPCIod4MFCSpg',
+        2023: '106pwbYv84gCtLhhcbi0B_4qyUQxfH2n3',
+        2024: '156WEl9V3AiAbkcE1AJij6Sslqu_qLQs7',
+        2025: '10nxiQR5tZcNp3Pg7f69ysv0dc87UGDHc'
+    }
+}
+
 # anos cobertos somando os dois conjuntos (usado também na coleta do IBGE)
 YEARS = sorted(year for dataset in PRF_DATASETS.values() for year in dataset['years'])
 

@@ -20,3 +20,4 @@ reports/*.docx
 .streamlit/secrets.toml
 warehouse/results/
 metastore_db/
+logs/

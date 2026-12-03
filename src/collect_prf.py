@@ -1,6 +1,10 @@
 import argparse
 import json
+import codecs
+import hashlib
+import os
 import re
+import shutil
 import zipfile
 from datetime import datetime
 
@@ -10,7 +14,7 @@ import pyarrow.parquet as pq
 import requests
 from bs4 import BeautifulSoup
 
-from config import PRF_CSV_DIR, PRF_DATASETS, PRF_DIR, PRF_MANIFEST_PATH, PRF_PAGE_URL, PRF_RAW_DIR
+from config import PRF_CSV_DIR, PRF_DATASETS, PRF_DIR, PRF_FINES, PRF_MANIFEST_PATH, PRF_PAGE_URL, PRF_RAW_DIR
 from utils import file_sha256, update_metadata, with_retry
 
 
@@ -37,14 +41,20 @@ def discover_drive_ids():
         # \s+ porque alguns títulos usam espaço não separável (\xa0) antes do parêntese
         title = row.get_text(' ', strip=True)
         match = re.search(r'Acidentes\s+(\d{4})\s+\((.+?)\)', title)
-        if match is None:
-            continue
+        if match is not None:
+            year, label = int(match.group(1)), match.group(2)
+        else:
+            # as multas não têm rótulo entre parênteses, o conjunto é sempre 'multas'
+            match = re.search(r'multas\s+(\d{4})', title)
+            if match is None:
+                continue
+            year, label = int(match.group(1)), PRF_FINES['label']
 
         # a primeira âncora com texto é o link certo (a segunda, só com ícone, às vezes aponta pra outro arquivo)
         for link in row.find_all('a', href=True):
             drive_match = re.search(r'drive\.google\.com/file/d/([\w-]+)', link['href'])
             if drive_match and link.get_text(strip=True):
-                found.setdefault(match.group(2), {})[int(match.group(1))] = drive_match.group(1)
+                found.setdefault(label, {})[year] = drive_match.group(1)
                 break
 
     return found
@@ -186,6 +196,151 @@ def collect_year(dataset, year, drive_id, entry, force):
     })
 
 
+# conta as linhas de dados (sem o cabeçalho) lendo em blocos, sem carregar o csv inteiro
+def count_csv_rows(path):
+
+    lines = 0
+    last = b'\n'
+    with open(path, 'rb') as file:
+        for block in iter(lambda: file.read(16 * 1024 * 1024), b''):
+            lines += block.count(b'\n')
+            last = block[-1:]
+
+    # arquivo sem quebra de linha no fim
+    if last != b'\n':
+        lines += 1
+
+    return max(lines - 1, 0)
+
+
+# detecta encoding e separador pelos primeiros 64 KB (mesma regra do convert_to_parquet) e devolve o cabeçalho
+def sniff_csv(path):
+
+    with open(path, 'rb') as file:
+        head = file.read(64 * 1024)
+
+    # decodificador incremental pra não falhar se o corte cair no meio de um caractere utf-8
+    try:
+        codecs.getincrementaldecoder('utf-8')().decode(head, final=False)
+        encoding = 'utf-8'
+    except UnicodeDecodeError:
+        encoding = 'latin-1'
+
+    text = head.decode(encoding, errors='replace').lstrip('\ufeff')
+    header = text.split('\n', 1)[0].rstrip('\r')
+    separator = ';' if header.count(';') > header.count(',') else ','
+
+    # o cabeçalho das multas vem entre aspas
+    return encoding, separator, [name.strip('"') for name in header.split(separator)]
+
+
+# baixa o arquivo anual de multas (zip ou csv puro), pulando se o hash local bate com o manifest
+def download_fines_year(year, drive_id, entry, force=False):
+
+    raw_dir = PRF_RAW_DIR / 'fines' / str(year)
+    url = f'https://drive.google.com/uc?id={drive_id}'
+
+    if not force and entry.get('drive_id') == drive_id and entry.get('raw_name'):
+        raw_path = raw_dir / entry['raw_name']
+        if raw_path.exists() and entry.get('raw_sha256') == file_sha256(raw_path):
+            print(f"fines {year}: arquivo já baixado, pulando")
+            return raw_path
+
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    tmp_path = raw_dir / f'fines_{year}.part'
+
+    def download():
+
+        result = gdown.download(id=drive_id, output=str(tmp_path), quiet=True)
+        if result is None or not tmp_path.exists() or tmp_path.stat().st_size == 0:
+            raise RuntimeError('download vazio')
+
+    print(f"fines {year}: baixando {url}")
+    with_retry(download, description=f'baixar fines {year}')
+
+    # o drive entrega zip ou csv puro, decide pelo conteúdo
+    raw_path = raw_dir / (f'fines_{year}.zip' if zipfile.is_zipfile(tmp_path) else f'fines_{year}.csv')
+    tmp_path.replace(raw_path)
+
+    entry.update({
+        'drive_id': drive_id,
+        'url': url,
+        'downloaded_at': datetime.now().isoformat(timespec='seconds'),
+        'raw_name': raw_path.name,
+        'raw_sha256': file_sha256(raw_path)
+    })
+
+    return raw_path
+
+
+# deixa os csvs do ano em csv/fines/<ano>/ (extrai o zip em streaming ou liga o csv puro) e devolve os caminhos
+def extract_fines_csvs(year, raw_path):
+
+    csv_dir = PRF_CSV_DIR / 'fines' / str(year)
+    csv_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+
+    if raw_path.suffix == '.zip':
+        with zipfile.ZipFile(raw_path) as archive:
+            infos = [info for info in archive.infolist() if info.filename.lower().endswith('.csv')]
+            if not infos:
+                raise RuntimeError(f"fines {year}: nenhum csv no zip: {archive.namelist()}")
+
+            for info in infos:
+                csv_path = csv_dir / info.filename.split('/')[-1]
+                if not csv_path.exists() or csv_path.stat().st_size != info.file_size:
+                    with archive.open(info) as source, open(csv_path, 'wb') as target:
+                        shutil.copyfileobj(source, target, 16 * 1024 * 1024)
+                paths.append(csv_path)
+    else:
+        csv_path = csv_dir / raw_path.name
+        if not csv_path.exists() or csv_path.stat().st_size != raw_path.stat().st_size:
+            csv_path.unlink(missing_ok=True)
+            try:
+                os.link(raw_path, csv_path)
+            except OSError:
+                shutil.copyfile(raw_path, csv_path)
+        paths.append(csv_path)
+
+    return sorted(paths)
+
+
+# baixa, extrai e descreve (sem carregar na memória) as multas de um ano, atualizando o manifest
+def collect_fines_year(year, drive_id, entry, force):
+
+    raw_path = download_fines_year(year, drive_id, entry, force)
+    csv_paths = extract_fines_csvs(year, raw_path)
+
+    files = []
+    for csv_path in csv_paths:
+        encoding, separator, columns = sniff_csv(csv_path)
+        files.append({
+            'name': csv_path.name,
+            'path': str(csv_path),
+            'encoding': encoding,
+            'separator': separator,
+            'columns': columns,
+            'rows': count_csv_rows(csv_path),
+            'csv_mb': size_mb(csv_path)
+        })
+
+    first = files[0]
+    entry.update({
+        'files': files,
+        'csv_path': first['path'],
+        'encoding': first['encoding'],
+        'separator': first['separator'],
+        'columns': first['columns'],
+        'rows': sum(file['rows'] for file in files),
+        'header_sha': hashlib.sha256(first['separator'].join(first['columns']).encode()).hexdigest(),
+        'zip_mb': size_mb(raw_path),
+        'csv_mb': round(sum(file['csv_mb'] for file in files), 2),
+        'parquet_mb': None,
+        'zip_sha256': entry['raw_sha256']
+    })
+    print(f"fines {year}: {entry['rows']:_} linhas em {len(files)} arquivo(s), {entry['csv_mb']} MB".replace('_', '.'))
+
+
 # avisa as colunas que só aparecem em alguns anos de um conjunto (mudança de layout)
 def report_column_changes(dataset, entries):
 
@@ -200,8 +355,8 @@ def report_column_changes(dataset, entries):
 
 def main():
 
-    parser = argparse.ArgumentParser(description='Coleta dos acidentes da PRF.')
-    parser.add_argument('--datasets', nargs='+', choices=list(PRF_DATASETS), default=list(PRF_DATASETS))
+    parser = argparse.ArgumentParser(description='Coleta dos acidentes e das multas da PRF.')
+    parser.add_argument('--datasets', nargs='+', choices=[*PRF_DATASETS, 'fines'], default=list(PRF_DATASETS))
     parser.add_argument('--years', type=int, nargs='+', help='restringe a coleta a esses anos')
     parser.add_argument('--force', action='store_true', help='baixa e converte de novo mesmo que já exista')
     args = parser.parse_args()
@@ -216,7 +371,7 @@ def main():
     manifest = load_manifest()
 
     for dataset in args.datasets:
-        config = PRF_DATASETS[dataset]
+        config = PRF_FINES if dataset == 'fines' else PRF_DATASETS[dataset]
         years = [year for year in config['years'] if args.years is None or year in args.years]
 
         for year in years:
@@ -226,7 +381,10 @@ def main():
                 drive_id = config['fallback_ids'][year]
 
             entry = manifest.setdefault(dataset, {}).setdefault(str(year), {})
-            collect_year(dataset, year, drive_id, entry, args.force)
+            if dataset == 'fines':
+                collect_fines_year(year, drive_id, entry, args.force)
+            else:
+                collect_year(dataset, year, drive_id, entry, args.force)
             save_manifest(manifest)
 
     # metadados de tudo que já foi coletado
@@ -240,7 +398,7 @@ def main():
                 'ano': int(year),
                 'data_download': entry['downloaded_at'],
                 'url': entry['url'],
-                'arquivo': entry['csv_path'].split('/')[-1],
+                'arquivo': ', '.join(file['name'] for file in entry['files']) if 'files' in entry else entry['csv_path'].split('/')[-1],
                 'encoding': entry['encoding'],
                 'separador': entry['separator'],
                 'linhas': entry['rows'],
