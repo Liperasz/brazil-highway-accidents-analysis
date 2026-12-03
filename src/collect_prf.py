@@ -16,11 +16,13 @@ import pyarrow.parquet as pq
 import requests
 from bs4 import BeautifulSoup
 
-from config import PRF_CSV_DIR, PRF_DATASETS, PRF_DIR, PRF_FINES, PRF_MANIFEST_PATH, PRF_PAGE_URL, PRF_RAW_DIR
+from config import ROOT_DIR, PRF_CSV_DIR, PRF_DATASETS, PRF_DIR, PRF_FINES, PRF_MANIFEST_PATH, PRF_PAGE_URL, PRF_RAW_DIR
 from utils import file_sha256, update_metadata, with_retry
 
 
 MIN_ROWS = 5_000_000
+UNAR_IMAGE = 'prf-unar'
+UNAR_DOCKER_DIR = ROOT_DIR / 'docker' / 'unar'
 
 
 def fetch_page():
@@ -301,6 +303,20 @@ def download_fines_year(year, drive_id, entry, force=False):
     return raw_path
 
 
+# monta o comando docker do unar (constrói a imagem na primeira vez)
+def unar_command(raw_path, out_dir):
+
+    exists = subprocess.run(['docker', 'image', 'inspect', UNAR_IMAGE], capture_output=True).returncode == 0
+    if not exists:
+        subprocess.run(['docker', 'build', '-t', UNAR_IMAGE, str(UNAR_DOCKER_DIR)], check=True)
+
+    return [
+        'docker', 'run', '--rm', '-u', f'{os.getuid()}:{os.getgid()}',
+        '-v', f'{raw_path.parent}:/in:ro', '-v', f'{out_dir}:/out',
+        UNAR_IMAGE, 'unar', '-q', '-f', '-D', '-o', '/out', f'/in/{raw_path.name}'
+    ]
+
+
 # deixa os csvs do ano em csv/fines/<ano>/ (extrai o zip em streaming ou liga o csv puro) e devolve os caminhos
 def extract_fines_csvs(year, raw_path):
 
@@ -323,12 +339,14 @@ def extract_fines_csvs(year, raw_path):
                         shutil.copyfileobj(source, target, 16 * 1024 * 1024)
                 paths.append(csv_path)
     elif kind == 'rar':
-        # extrai com o 7z do sistema numa pasta temporária e achata as subpastas, ficando só com os csvs
+        # extrai com o unar dentro de um container (o 7z do sistema não lê o rar v4 das multas antigas)
         tmp_dir = csv_dir / '_extract'
         shutil.rmtree(tmp_dir, ignore_errors=True)
-        result = subprocess.run(['7z', 'x', '-y', f'-o{tmp_dir}', str(raw_path)], capture_output=True, text=True)
+        tmp_dir.mkdir()
+        command = unar_command(raw_path, tmp_dir)
+        result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode != 0:
-            raise RuntimeError(f"fines {year}: 7z falhou: {result.stdout[-500:]} {result.stderr[-500:]}")
+            raise RuntimeError(f"fines {year}: unar falhou: {result.stdout[-500:]} {result.stderr[-500:]}")
 
         found = sorted(path for path in tmp_dir.rglob('*') if path.is_file() and path.suffix.lower() == '.csv')
         if not found:

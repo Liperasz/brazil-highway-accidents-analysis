@@ -80,3 +80,42 @@ def test_one_failing_year_does_not_stop_loop(monkeypatch):
 
     assert calls == [2007, 2008, 2009]
     assert failed == ['fines 2008']
+
+
+def test_rar_extraction_runs_unar_in_container(tmp_path, monkeypatch):
+    monkeypatch.setattr(collect_prf, 'PRF_CSV_DIR', tmp_path / 'csv')
+    raw = tmp_path / 'raw' / 'fines_2016.rar'
+    raw.parent.mkdir()
+    raw.write_bytes(b'Rar!\x1a\x07\x00rest')
+    commands = []
+
+    def fake_command(raw_path, out_dir):
+        return ['unar', str(raw_path), str(out_dir)]
+
+    def fake_run(command, **kwargs):
+        commands.append(command)
+        out = tmp_path / 'csv' / 'fines' / '2016' / '_extract' / 'fines_2016'
+        out.mkdir(parents=True)
+        (out / 'jan.csv').write_text('a;b\n1;2\n')
+        return type('R', (), {'returncode': 0, 'stdout': '', 'stderr': ''})()
+
+    monkeypatch.setattr(collect_prf, 'unar_command', fake_command)
+    monkeypatch.setattr(collect_prf.subprocess, 'run', fake_run)
+
+    paths = collect_prf.extract_fines_csvs(2016, raw)
+
+    assert [path.name for path in paths] == ['jan.csv']
+    assert paths[0].parent == tmp_path / 'csv' / 'fines' / '2016'
+    assert len(commands) == 1
+
+
+def test_unar_command_shape(tmp_path, monkeypatch):
+    class R:
+        returncode = 0
+
+    monkeypatch.setattr(collect_prf.subprocess, 'run', lambda *a, **k: R())
+
+    command = collect_prf.unar_command(tmp_path / 'raw' / 'fines_2016.rar', tmp_path / 'out')
+
+    assert command[:3] == ['docker', 'run', '--rm']
+    assert command[-8:] == ['prf-unar', 'unar', '-q', '-f', '-D', '-o', '/out', '/in/fines_2016.rar']
