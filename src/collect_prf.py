@@ -5,6 +5,8 @@ import hashlib
 import os
 import re
 import shutil
+import subprocess
+import sys
 import zipfile
 from datetime import datetime
 
@@ -234,7 +236,33 @@ def sniff_csv(path):
     return encoding, separator, [name.strip('"') for name in header.split(separator)]
 
 
-# baixa o arquivo anual de multas (zip ou csv puro), pulando se o hash local bate com o manifest
+# tipo do arquivo pelos primeiros bytes (a extensão não é confiável: o drive serve rar com qualquer nome)
+def detect_archive_kind(path):
+
+    with open(path, 'rb') as file:
+        head = file.read(8)
+
+    if head.startswith(b'PK\x03\x04'):
+        return 'zip'
+    if head.startswith(b'Rar!\x1a\x07'):
+        return 'rar'
+    if head.startswith((b'7z\xbc\xaf\x27\x1c', b'\x1f\x8b')):
+        raise RuntimeError(f'formato de arquivo compactado não suportado: {path}')
+
+    return 'csv'
+
+
+# garante que o arquivo é texto de verdade (nunca trata um arquivo compactado como csv)
+def assert_text_file(path):
+
+    with open(path, 'rb') as file:
+        head = file.read(64 * 1024)
+
+    if b'\x00' in head or detect_archive_kind(path) != 'csv':
+        raise RuntimeError(f'{path} não parece ser um csv de texto')
+
+
+# baixa o arquivo anual de multas (zip, rar ou csv puro), pulando se o hash local bate com o manifest
 def download_fines_year(year, drive_id, entry, force=False):
 
     raw_dir = PRF_RAW_DIR / 'fines' / str(year)
@@ -258,8 +286,8 @@ def download_fines_year(year, drive_id, entry, force=False):
     print(f"fines {year}: baixando {url}")
     with_retry(download, description=f'baixar fines {year}')
 
-    # o drive entrega zip ou csv puro, decide pelo conteúdo
-    raw_path = raw_dir / (f'fines_{year}.zip' if zipfile.is_zipfile(tmp_path) else f'fines_{year}.csv')
+    # o drive entrega zip, rar ou csv puro, decide pelo conteúdo
+    raw_path = raw_dir / f'fines_{year}.{detect_archive_kind(tmp_path)}'
     tmp_path.replace(raw_path)
 
     entry.update({
@@ -280,7 +308,9 @@ def extract_fines_csvs(year, raw_path):
     csv_dir.mkdir(parents=True, exist_ok=True)
     paths = []
 
-    if raw_path.suffix == '.zip':
+    kind = detect_archive_kind(raw_path)
+
+    if kind == 'zip':
         with zipfile.ZipFile(raw_path) as archive:
             infos = [info for info in archive.infolist() if info.filename.lower().endswith('.csv')]
             if not infos:
@@ -292,6 +322,24 @@ def extract_fines_csvs(year, raw_path):
                     with archive.open(info) as source, open(csv_path, 'wb') as target:
                         shutil.copyfileobj(source, target, 16 * 1024 * 1024)
                 paths.append(csv_path)
+    elif kind == 'rar':
+        # extrai com o 7z do sistema numa pasta temporária e achata as subpastas, ficando só com os csvs
+        tmp_dir = csv_dir / '_extract'
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        result = subprocess.run(['7z', 'x', '-y', f'-o{tmp_dir}', str(raw_path)], capture_output=True, text=True)
+        if result.returncode != 0:
+            raise RuntimeError(f"fines {year}: 7z falhou: {result.stdout[-500:]} {result.stderr[-500:]}")
+
+        found = sorted(path for path in tmp_dir.rglob('*') if path.is_file() and path.suffix.lower() == '.csv')
+        if not found:
+            raise RuntimeError(f"fines {year}: nenhum csv dentro do rar")
+
+        for path in found:
+            if (csv_dir / path.name).exists():
+                raise RuntimeError(f"fines {year}: nome de csv repetido no rar: {path.name}")
+            path.replace(csv_dir / path.name)
+            paths.append(csv_dir / path.name)
+        shutil.rmtree(tmp_dir)
     else:
         csv_path = csv_dir / raw_path.name
         if not csv_path.exists() or csv_path.stat().st_size != raw_path.stat().st_size:
@@ -301,6 +349,9 @@ def extract_fines_csvs(year, raw_path):
             except OSError:
                 shutil.copyfile(raw_path, csv_path)
         paths.append(csv_path)
+
+    for csv_path in paths:
+        assert_text_file(csv_path)
 
     return sorted(paths)
 
@@ -353,6 +404,34 @@ def report_column_changes(dataset, entries):
             print(f"{dataset}: coluna '{column}' ausente em {', '.join(sorted(missing))}")
 
 
+# percorre conjuntos e anos; um ano que falha é registrado e não derruba os demais
+def run_collection(datasets, only_years, page_ids, manifest, force):
+
+    failed = []
+    for dataset in datasets:
+        config = PRF_FINES if dataset == 'fines' else PRF_DATASETS[dataset]
+        years = [year for year in config['years'] if only_years is None or year in only_years]
+
+        for year in years:
+            try:
+                drive_id = page_ids.get(config['label'], {}).get(year)
+                if drive_id is None:
+                    print(f"{dataset} {year}: link não encontrado na página, usando id fixo")
+                    drive_id = config['fallback_ids'][year]
+
+                entry = manifest.setdefault(dataset, {}).setdefault(str(year), {})
+                if dataset == 'fines':
+                    collect_fines_year(year, drive_id, entry, force)
+                else:
+                    collect_year(dataset, year, drive_id, entry, force)
+            except Exception as error:
+                print(f"FALHA em {dataset} {year}: {error!r}")
+                failed.append(f'{dataset} {year}')
+            save_manifest(manifest)
+
+    return failed
+
+
 def main():
 
     parser = argparse.ArgumentParser(description='Coleta dos acidentes e das multas da PRF.')
@@ -369,27 +448,13 @@ def main():
         page_ids = {}
 
     manifest = load_manifest()
-
-    for dataset in args.datasets:
-        config = PRF_FINES if dataset == 'fines' else PRF_DATASETS[dataset]
-        years = [year for year in config['years'] if args.years is None or year in args.years]
-
-        for year in years:
-            drive_id = page_ids.get(config['label'], {}).get(year)
-            if drive_id is None:
-                print(f"{dataset} {year}: link não encontrado na página, usando id fixo")
-                drive_id = config['fallback_ids'][year]
-
-            entry = manifest.setdefault(dataset, {}).setdefault(str(year), {})
-            if dataset == 'fines':
-                collect_fines_year(year, drive_id, entry, args.force)
-            else:
-                collect_year(dataset, year, drive_id, entry, args.force)
-            save_manifest(manifest)
+    failed = run_collection(args.datasets, args.years, page_ids, manifest, args.force)
 
     # metadados de tudo que já foi coletado
     rows = []
     for dataset, entries in manifest.items():
+        # ignora anos que falharam no meio (sem linhas contadas)
+        entries = {year: entry for year, entry in entries.items() if 'rows' in entry}
         report_column_changes(dataset, entries)
 
         for year, entry in sorted(entries.items()):
@@ -414,6 +479,10 @@ def main():
     print(f"\nTotal: {len(rows)} arquivos, {total_rows:_} linhas".replace('_', '.'))
     if total_rows < MIN_ROWS:
         print(f"Atenção: abaixo do mínimo de {MIN_ROWS:_} linhas exigido pelo trabalho".replace('_', '.'))
+
+    if failed:
+        print(f"\nAnos com falha (rode de novo para tentar outra vez): {', '.join(failed)}")
+        sys.exit(1)
 
 
 if __name__ == '__main__':

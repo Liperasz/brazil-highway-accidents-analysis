@@ -43,3 +43,40 @@ def test_count_csv_rows_streaming(tmp_path):
     path.write_text('a;b\n1;2\n3;4\n5;6\n')
 
     assert collect_prf.count_csv_rows(path) == 3
+
+
+def test_detect_archive_kind_by_magic_bytes(tmp_path):
+    zip_file = tmp_path / 'a.csv'
+    zip_file.write_bytes(b'PK\x03\x04rest')
+    rar_file = tmp_path / 'b.csv'
+    rar_file.write_bytes(b'Rar!\x1a\x07\x00rest')
+    csv_file = tmp_path / 'c.zip'
+    csv_file.write_text('a;b\n1;2\n')
+
+    assert collect_prf.detect_archive_kind(zip_file) == 'zip'
+    assert collect_prf.detect_archive_kind(rar_file) == 'rar'
+    assert collect_prf.detect_archive_kind(csv_file) == 'csv'
+
+    try:
+        collect_prf.assert_text_file(rar_file)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError('rar não pode passar por csv')
+
+
+def test_one_failing_year_does_not_stop_loop(monkeypatch):
+    calls = []
+
+    def fake_collect(year, drive_id, entry, force):
+        calls.append(year)
+        if year == 2008:
+            raise RuntimeError('dns')
+
+    monkeypatch.setattr(collect_prf, 'collect_fines_year', fake_collect)
+    monkeypatch.setattr(collect_prf, 'save_manifest', lambda manifest: None)
+
+    failed = collect_prf.run_collection(['fines'], [2007, 2008, 2009], {}, {}, False)
+
+    assert calls == [2007, 2008, 2009]
+    assert failed == ['fines 2008']
