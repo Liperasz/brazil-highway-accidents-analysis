@@ -15,3 +15,11 @@ pytest==9.2.0
 geopandas==1.2.0
 python-docx==1.2.0
 pdfplumber==0.11.10
+
+# parte 2 (documentação do ambiente conda; no cluster o pyspark vem do Spark 3.5.6 da imagem)
+pyspark==3.5.3
+psycopg[binary]
+pymongo
+streamlit
+plotly
+psutil
