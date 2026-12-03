@@ -58,3 +58,7 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | # | Data | Decisão | Justificativa | Quem |
 |---|---|---|---|---|
 | 31 | 2026-12-03 | As 17 novas correções de município (achadas na EDA das multas) também valem para os acidentes; a silver da Parte 1 é regerada e serve de referência para validar a silver do Spark | Mesma tabela de correção para as duas fontes; aumenta o casamento com o IBGE sem mudar nenhuma outra regra | Execução |
+| 32 | 2026-12-03 | Silver do Spark particionada por `ano` (19 partições); UF como segunda chave rejeitada | Todas as consultas filtram ou agrupam por ano; ano × UF geraria 513 partições pequenas | Execução |
+| 33 | 2026-12-03 | Leitura da Bronze com schema explícito (`StructType`, tudo texto) em vez de inferência | Mediana 3,53 s × 5,59 s com inferência (2024, 5 repetições); tipagem é decisão da limpeza, não do leitor | Execução |
+| 34 | 2026-12-03 | "Manter a primeira ocorrência" reproduzido no Spark com índice de linha na leitura + `row_number` por (ano, id, pesid) | O Spark não garante ordem; sem o índice o resultado mudaria entre execuções e não bateria com a Parte 1 | Execução |
+| 35 | 2026-12-03 | Campos vazios lidos como texto vazio, arredondamento half-even na interpolação da população e parser de datas CORRECTED | Ajustes para o Spark dar exatamente o mesmo resultado do polars (validação: 1.820 comparações, todas com diferença 0) | Execução |
