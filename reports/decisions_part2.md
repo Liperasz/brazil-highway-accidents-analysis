@@ -62,3 +62,13 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 33 | 2026-12-03 | Leitura da Bronze com schema explícito (`StructType`, tudo texto) em vez de inferência | Mediana 3,53 s × 5,59 s com inferência (2024, 5 repetições); tipagem é decisão da limpeza, não do leitor | Execução |
 | 34 | 2026-12-03 | "Manter a primeira ocorrência" reproduzido no Spark com índice de linha na leitura + `row_number` por (ano, id, pesid) | O Spark não garante ordem; sem o índice o resultado mudaria entre execuções e não bateria com a Parte 1 | Execução |
 | 35 | 2026-12-03 | Campos vazios lidos como texto vazio, arredondamento half-even na interpolação da população e parser de datas CORRECTED | Ajustes para o Spark dar exatamente o mesmo resultado do polars (validação: 1.820 comparações, todas com diferença 0) | Execução |
+
+## Data warehouse (Gold)
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 36 | 2026-12-03 | Constelação com `fato_acidente_pessoa` (grão: pessoa em um acidente) e `fato_infracao` (grão: uma multa) | Dois processos de negócio (sinistro e fiscalização) que compartilham tempo e lugar | Usuário |
+| 37 | 2026-12-03 | 7 dimensões: tempo, local, trecho (UF + BR + faixa de 10 km) e veículo compartilhadas; causa e perfil só de acidentes; infração só de multas | Dimensões conformadas permitem cruzar as duas fatos | Usuário |
+| 38 | 2026-12-03 | Membro "Não informado" (chave negativa) em cada dimensão; nenhuma linha da fato é descartada por chave ausente | Mantém os totais iguais aos da Silver | Execução (aprovado) |
+| 39 | 2026-12-03 | 3 agregados: `agg_uf_mes`, `agg_trecho_ano`, `agg_municipio_ano` (taxas por 100 mil hab.) | Indicadores principais do painel e das consultas | Usuário |
+| 40 | 2026-12-03 | 10 consultas analíticas (mortos/ano, taxa por UF, PR × regiões, letalidade por causa, por hora × dia, trechos PR, multas por grupo, quartis de fiscalização × mortos, municípios PR, velocidade × acidentes) | Respondem às perguntas da Parte 1 e à pergunta nova fiscalização × acidentes | Usuário |
