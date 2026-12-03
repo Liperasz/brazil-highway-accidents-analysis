@@ -1,0 +1,54 @@
+# Registro de decisões da Parte 2
+
+Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entrar no relatório final. Cada linha diz o que foi decidido, por quê e quem decidiu (usuário ou execução).
+
+## Escopo e arquitetura
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 1 | 2026-12-03 | Chegar aos 50 milhões de linhas somando as **multas da PRF** (2007-2025) aos acidentes | Mesma fonte (dados abertos da PRF), mesma granularidade geográfica (UF, BR, km, município, data) e abre uma pergunta nova: fiscalização × acidentes | Usuário |
+| 2 | 2026-12-03 | Multas como **segunda tabela fato** (constelação de fatos) com dimensões compartilhadas (tempo, local, trecho, veículo) | Não existe id que ligue multa a acidente; a ligação é por lugar e tempo | Usuário |
+| 3 | 2026-12-03 | Tudo **local em Docker Compose**: PostgreSQL local no lugar do Supabase, MongoDB local no lugar do Atlas, Streamlit só local (sem Community Cloud nem ngrok) | Escolha do usuário; o relatório explica a substituição | Usuário |
+| 4 | 2026-12-03 | **Carga completa** das duas fatos nos dois bancos (sem o recorte de ~400 MB) | Sem os limites dos planos gratuitos, os dois bancos recebem a base inteira; tempo de carga vira resultado | Usuário |
+| 5 | 2026-12-03 | Cluster com **1 master + 2 workers** (HDFS replicação 2, Spark sobre YARN) | Permite variar executores (1, 2, 4) nos testes e mostrar blocos distribuídos | Usuário |
+| 6 | 2026-12-03 | Foco **nacional com destaque para o Paraná** | Continuidade com a Parte 1 (foco PR) com a base nacional | Usuário |
+| 7 | 2026-12-03 | Prazo de 1 dia com escopo completo, aceitando o risco; falhas entram como resultado | Escolha do usuário | Usuário |
+| 8 | 2026-12-03 | Código Spark em `spark/*.py` rodado com `spark-submit` no YARN; notebooks só chamam e mostram resultados | Jobs longos reprodutíveis e retomáveis | Usuário |
+| 9 | 2026-12-03 | Catálogo com `spark.catalog` + metastore Derby embutido (sem container Hive) | Menos RAM e configuração com 14 GB | Usuário |
+| 10 | 2026-12-03 | Carga no MongoDB com `pymongo` em lotes, por partição e retomável | Não depende do cluster ligado junto com o Mongo (RAM) | Usuário |
+| 11 | 2026-12-03 | Uma imagem única (python 3.11 + Java 17 + Hadoop 3.4.1 + Spark 3.5.6) para todos os nós e o cliente | As imagens oficiais têm Python 3.8; driver e executores precisam do mesmo Python | Execução |
+| 12 | 2026-12-03 | Perfis do Compose (`cluster`, `serving`, `app`) nunca ligados juntos em jobs pesados | Os limites do cluster somam ~12 GB de 14 GB | Execução |
+
+## Coleta e Bronze
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 13 | 2026-12-03 | Formato do arquivo baixado detectado pelos bytes iniciais (zip, RAR, CSV), não pela extensão | O Drive entrega RAR em 2007-2017 e zip a partir de 2018 | Execução |
+| 14 | 2026-12-03 | RAR extraído com `unar` dentro de um container Docker (`prf-unar`) | O 7-Zip do sistema não suporta o método de compressão desses RAR; evita instalar pacote no host | Execução |
+| 15 | 2026-12-03 | Falha em um ano não interrompe a coleta dos outros; reexecução refaz só o que falta | Instabilidade da rede/Drive durante o download | Execução |
+| 16 | 2026-12-03 | Bronze no HDFS guarda os **CSVs originais** em `/datalake/bronze/prf/<conjunto>/ano=AAAA/`, com `_ingestao.csv` (data de ingestão, arquivo, tamanho, hash) | Regra da camada Bronze: nunca alterar, registrar origem e data | Execução |
+
+## Multas: limpeza (Silver)
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 17 | 2026-12-03 | Cabeçalhos diferentes por ano (49 grafias para 26 colunas) mapeados para nomes canônicos; coluna ausente vira nula | O layout muda em 7 grupos de anos | Execução (aprovado) |
+| 18 | 2026-12-03 | `veiculo_grupo` das multas vem de `tipo_veiculo` (só 2022-2025) e fica **nulo em 2007-2021**; `especie` mantida como coluna | `especie` é a categoria do CTB (passageiro, carga), não o tipo; inferir por marca/modelo erraria muito | Usuário |
+| 19 | 2026-12-03 | Grupos de infração **amplos**: Capacete = art. 244 I, II, X, XI; Ultrapassagem = art. 191, 199, 202, 203, 211; Velocidade = 218; Alcoolemia = 165 e 165-A; Cinto = 167; resto = Demais | Todas as descrições desses artigos tratam do mesmo comportamento | Usuário |
+| 20 | 2026-12-03 | Enquadramento lido nos dois formatos (`218 I` e `art. 218, I`) | A PRF mudou o formato a partir de ago/2024; sem isso ~40% iria para "Demais" | Execução (aprovado) |
+| 21 | 2026-12-03 | Linhas idênticas sem número do auto (2007-2018) **mantidas e só registradas**; remoção só por (número do auto, código, enquadramento) em 2019+ | Sem chave não dá para separar repetição de duas multas iguais (radar) | Usuário |
+| 22 | 2026-12-03 | **2024 sem junho** na fonte (-8,2% vs Anuário) mantido e documentado; 2023 +2,0% também documentado | Não há como recuperar o mês; excluir perderia o ano mais recente completo em outros meses | Usuário |
+| 23 | 2026-12-03 | Ausentes escritos de vários jeitos (vazio, NA, N/I, Não informado, -1) viram nulo | Mesmo critério da Parte 1 | Execução (aprovado) |
+| 24 | 2026-12-03 | `hora` nula até 2014 e só a hora inteira (0-23) | Hora só existe a partir de 2015 e sem minutos a partir de 2019 | Execução (aprovado) |
+| 25 | 2026-12-03 | BR 0 ou > 500 e km > 1500 viram nulo; trecho = km arredondado para baixo a cada 10 km | Valores impossíveis; trecho compartilhado com acidentes | Execução (aprovado) |
+| 26 | 2026-12-03 | `veiculo_estrangeiro` = S ou país diferente de BR; `abordagem` = indicador C | A coluna muda de significado em 2022 | Execução (aprovado) |
+| 27 | 2026-12-03 | Municípios casados com o IBGE pela mesma regra dos acidentes, com novas correções de nome; sem par fica com código nulo | 98,8% a 99,99% casam | Execução (aprovado) |
+| 28 | 2026-12-03 | Coluna `Medição Infração` ignorada; usadas `medicao_considerada` e `excesso_verificado` | Muda de significado em 2019 | Execução (aprovado) |
+| 29 | 2026-12-03 | `Qtd Infrações` ignorada (sempre 1); contagem por linha | 3 linhas com 2 em 92 milhões | Execução (aprovado) |
+| 30 | 2026-12-03 | Leitura tolerante (PERMISSIVE) no Spark para 1 linha com aspas sem fechar em 2024 | Não descartar o arquivo inteiro por uma linha | Execução (aprovado) |
+
+## Limitações registradas
+
+- Latência de rede não é medida (bancos locais); compara-se tempo do servidor e tempo total.
+- Junho de 2024 ausente na fonte das multas; 2023 com 2% a mais que o Anuário.
+- Tipo de veículo das multas só existe a partir de 2022.
