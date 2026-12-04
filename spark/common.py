@@ -43,7 +43,7 @@ FINES_SCHEMA = _string_schema([
 
 
 # sessão Spark: no cluster (YARN, pequena) ou local para testes
-def get_spark(app_name, local=False):
+def get_spark(app_name, local=False, hive=False):
 
     builder = SparkSession.builder.appName(app_name)
 
@@ -59,6 +59,10 @@ def get_spark(app_name, local=False):
         .config('spark.sql.session.timeZone', 'UTC')
         .config('spark.ui.showConsoleProgress', 'false')
     )
+
+    if hive:
+        # catálogo (database dw) no metastore Derby embutido configurado no spark-defaults.conf (volume /metastore)
+        builder = builder.enableHiveSupport()
 
     return builder.getOrCreate()
 

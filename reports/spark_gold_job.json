@@ -1,0 +1,19 @@
+{
+  "aplicacao": "application_1796345230319_0003",
+  "tempo_total_s": 232.7,
+  "estagios": 99,
+  "tempo_por_tabela_s": {
+    "dim_tempo": 2.6,
+    "dim_local": 53.1,
+    "dim_trecho": 11.7,
+    "dim_veiculo": 10.9,
+    "dim_causa": 3.1,
+    "dim_perfil": 2.4,
+    "dim_infracao": 9.4,
+    "fato_acidente_pessoa": 19.6,
+    "fato_infracao": 76.7,
+    "agg_uf_mes": 6.6,
+    "agg_trecho_ano": 9.8,
+    "agg_municipio_ano": 6.7
+  }
+}
