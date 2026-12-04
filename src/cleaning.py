@@ -138,6 +138,11 @@ STEPS = {
         'Removida só a repetição por (numero_auto, codigo_infracao, enquadramento); linhas idênticas sem número do auto são mantidas e só contadas',
         'Sem chave não dá para saber se é repetição ou infração simultânea no mesmo ponto'
     ),
+    'multa_duplicadas_sem_auto': (
+        'Linhas totalmente idênticas nos anos sem número do auto (2007-2018), sem como saber se são repetição ou infração simultânea',
+        'Mantidas; só contadas (linhas_afetadas = idênticas além da primeira)',
+        'Sem chave não dá para distinguir repetição de infrações simultâneas no mesmo ponto'
+    ),
     'multa_br_km': (
         'BR 0 ou acima de 500 e km acima de 1500',
         'Convertidos para nulo; km 0 é mantido; km_inicio = piso de km/10 vezes 10',

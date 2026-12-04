@@ -9,7 +9,7 @@ import mappings as mp
 FINES_MISSING_TOKENS = ['', 'NA', '(null)', 'N/I', 'Não informado', 'NAO INFORMADO', 'Inválido', '-1', "'-1"]
 
 # 2007-2021: "218 I", "165-A", "165 B"; 2022+: "art. 218, I", "art, 165"
-ENQ_REGEX = r'^(?i:art[.,]?\s*)?(\d+(?:-[A-Z])?)(?:[\s,*§]*([IVX]+|B)\b)?'
+ENQ_REGEX = r'(?i)^(?:art[.,]?\s*)?(\d+(?:-[A-Z])?)(?:[\s,*§]*([IVX]+|B)\b)?'
 _ENQ = re.compile(r'^(?:art[.,]?\s*)?(\d+(?:-[A-Z])?)(?:[\s,*§]*([IVX]+|B)\b)?', re.IGNORECASE)
 
 
