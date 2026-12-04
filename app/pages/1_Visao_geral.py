@@ -4,7 +4,6 @@ import streamlit as st
 
 import ui
 
-st.set_page_config(page_title='Visão geral', layout='wide')
 st.title('Visão geral')
 fonte, f = ui.sidebar('causa')
 

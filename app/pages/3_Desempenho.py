@@ -4,7 +4,6 @@ import streamlit as st
 
 import ui
 
-st.set_page_config(page_title='Desempenho', layout='wide')
 st.title('Desempenho')
 st.caption('Medidas dos experimentos (benchmarks/resultados.csv) e tamanhos dos bancos (warehouse/sizes.csv); lidas dos arquivos, sem consultar os bancos.')
 
