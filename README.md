@@ -21,7 +21,7 @@ reports/                    tudo o que é entregue ou lido por alguém
   spark_runs/               métricas dos jobs Spark (tempo, stages, linhas por ano)
   markdown/                 os relatórios em markdown, com o mesmo texto dos PDFs
   source/                   json de cada relatório e os scripts que geram PDF e markdown
-app/                        painel Streamlit (3 páginas, fonte PostgreSQL ou MongoDB)
+app/                        painel Streamlit (6 páginas em tema escuro, fonte PostgreSQL ou MongoDB)
 notebooks/                  01-04 Parte 1 (coleta, EDA, limpeza, visualizações);
                             05-10 Parte 2 (HDFS, EDA das multas, silver Spark, gold, bancos e benchmarks, visualizações)
 src/                        código da Parte 1 (coleta, limpeza, silver/gold em polars) e config.py com os caminhos
@@ -175,7 +175,18 @@ python benchmarks/run_benchmarks.py --check
 docker compose --profile serving --profile app up -d
 ```
 
-O painel abre em http://localhost:8501, com seletor de fonte (PostgreSQL ou MongoDB), filtros aplicados na consulta e o tempo de cada resposta.
+O painel abre em http://localhost:8501. Ele usa as views e coleções agregadas do passo 4 (`build_dashboard_views.py` e `agg_painel.py`) e os centroides dos municípios, então esses passos precisam ter rodado antes. Na barra lateral ficam o seletor de fonte (PostgreSQL ou MongoDB, com os mesmos números nas duas) e os filtros de período, região, UF e grupo de causa ou de infração, todos aplicados na consulta ao banco. Cada cartão mostra a fonte e o tempo da consulta, e o topo da página soma as consultas feitas.
+
+| Página | O que mostra |
+|---|---|
+| Visão geral | indicadores anuais com variação e minigráfico, mortos e multas por mês ou ano, Paraná × Brasil, letalidade, top 10 UFs e acidentes por tipo |
+| Quando acontece | mapa de calor por hora e dia da semana (mortos ou letalidade), calendário diário de mortes, sazonalidade por mês e perfil por hora de acidentes, mortos e multas |
+| Quem e com o quê | pirâmide etária dos mortos por sexo, tipo de envolvido, veículos (mortos ou letalidade) e combinações de causa e tipo de acidente |
+| Onde | mapa das UFs (taxa de mortes, multas por habitante ou mortos) com ranking ao longo dos anos, mapa 3D de mortes por município, perfil de uma BR por quilômetro e trechos mais críticos |
+| Fiscalização × acidentes | dispersão animada por ano (multas por habitante × mortos por 100 mil), mortes por quartil de fiscalização, infrações mais frequentes e excesso de velocidade |
+| Desempenho | resultados de `benchmarks/resultados.csv` e `warehouse/sizes.csv`: polars × PySpark × pandas, speedup por executores, consultas no Spark SQL, PostgreSQL e MongoDB, tamanho em disco e tempo de carga |
+
+Cada consulta responde em até 0,13 s no PostgreSQL e 0,5 s no MongoDB. O tema (cores e fontes) fica em `.streamlit/config.toml` e `app/theme.py`, e as fontes são servidas de `app/static`, então o painel funciona sem internet. Depois de mudar `.streamlit/config.toml` ou o código do painel, reinicie o container: `docker compose --profile serving --profile app restart app`.
 
 7. Notebooks 05 a 10, em ordem. Os notebooks 05, 07 e 08 usam o catálogo e o HDFS e rodam dentro do `spark-client` com o perfil `cluster`; o 06, o 09 e o 10 rodam no host:
 
