@@ -119,3 +119,14 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 |---|---|---|---|---|
 | 66 | 2026-12-03 | Série mortos × multas em dois painéis com eixo próprio, em vez de eixo duplo | Eixo duplo induz leitura de correlação pela escala escolhida | Execução |
 | 67 | 2026-12-03 | Gráficos de fiscalização × mortes trazem no rodapé que a fiscalização acompanha o tráfego e a relação não é causal | Trechos movimentados têm mais multas e mais acidentes ao mesmo tempo (fator de confusão: volume de tráfego) | Execução |
+
+## Camada de serviço: MongoDB
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 68 | 2026-12-03 | Coleções de fatos com as dimensões embutidas (tempo, local, trecho, veículo, causa, perfil); só a descrição da infração fica referenciada em `dim_infracao` | As dimensões são pequenas e sempre lidas junto; a descrição (67 caracteres × 92 mi) não é usada em agregações e inflaria o banco | Execução |
+| 69 | 2026-12-03 | `_id` determinístico = ano-arquivo-posição da linha | Há multas idênticas, então só a posição garante unicidade; permite retomar a carga sem duplicar | Execução |
+| 70 | 2026-12-03 | Membro "não informado" não gera subdocumento (campo ausente) | Documentos menores; contagens por ano idênticas ao SQL | Execução |
+| 71 | 2026-12-03 | Índices criados depois da carga, incluindo um quinto índice composto (grupo, ano, UF, mês) que cobre a q10 | Carga mais rápida; consulta coberta pelo índice | Execução |
+| 72 | 2026-12-03 | q08 sem NTILE nativo: ordena, monta um array e aplica a fórmula do NTILE; q10 com `$unionWith` em vez de `$lookup` por linha | O MongoDB não tem NTILE; `$lookup` por linha em 92 mi documentos seria inviável | Execução |
+| 73 | 2026-12-03 | O painel sempre filtra por ano e UF no MongoDB | Consultas sem filtro varrem as 92 mi multas (~1 min) | Execução |
