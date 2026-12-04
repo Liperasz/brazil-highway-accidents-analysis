@@ -63,6 +63,18 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 34 | 2026-12-03 | "Manter a primeira ocorrência" reproduzido no Spark com índice de linha na leitura + `row_number` por (ano, id, pesid) | O Spark não garante ordem; sem o índice o resultado mudaria entre execuções e não bateria com a Parte 1 | Execução |
 | 35 | 2026-12-03 | Campos vazios lidos como texto vazio, arredondamento half-even na interpolação da população e parser de datas CORRECTED | Ajustes para o Spark dar exatamente o mesmo resultado do polars (validação: 1.820 comparações, todas com diferença 0) | Execução |
 
+## Multas: execução no Spark
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 41 | 2026-12-03 | `numero_auto` e `codigo_infracao` mantidos na Silver das multas | Servem para a deduplicação e para a dimensão de infração | Execução |
+| 42 | 2026-12-03 | Remoção de repetidas só por (ano, número do auto, código, enquadramento), mantendo a primeira linha do arquivo: 33 linhas removidas (2020 e 2021) | Decisão nº 21; mesma regra de "manter a primeira" dos acidentes | Execução |
+| 43 | 2026-12-03 | Linhas idênticas sem número do auto apenas contadas no log (`multa_duplicadas_sem_auto`, 16,8 mi nas colunas da Silver), nada removido | A Silver não guarda minuto nem placa, então multas diferentes do mesmo radar no mesmo dia e km ficam iguais; o número mostra o limite da base, não erro | Execução |
+| 44 | 2026-12-03 | Grupos de layout lidos por arquivo (do manifesto), não por ano | 2020 mistura arquivos com 22 e 23 colunas | Execução |
+| 45 | 2026-12-03 | Linha com aspas sem fechar (2024) fica na Silver com `enquadramento` nulo; o modo PERMISSIVE não a marca como corrompida | Uma linha em 92 milhões; corrigir exigiria reprocessar 36 min | Execução |
+| 46 | 2026-12-03 | Falta de junho/2024 medida no log como Anuário − linhas da Silver | Deixa a lacuna da fonte explícita no log de limpeza | Execução |
+| 47 | 2026-12-03 | `municipio` mantém o nome original da PRF; `codigo_ibge` vem da tabela de busca | Mesmo critério dos acidentes | Execução |
+
 ## Data warehouse (Gold)
 
 | # | Data | Decisão | Justificativa | Quem |
