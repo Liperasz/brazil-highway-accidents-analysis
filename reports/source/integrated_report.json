@@ -572,19 +572,19 @@
   },
   {
    "t": "p",
-   "texto": "O painel (app/streamlit_app.py) tem três páginas: visão geral com indicadores, análises com o mapa coroplético e desempenho, que lê benchmarks/resultados.csv. Um seletor escolhe a fonte, PostgreSQL ou MongoDB, e os filtros de período, UF e grupo de causa são aplicados na consulta ao banco, não depois. Cada tela mostra a fonte e o tempo de resposta, e há cache de dados e de conexões. Um teste automatizado das 3 páginas nas 2 fontes não gerou exceção, e os indicadores foram idênticos. Os agregados respondem em 0,01 a 0,02 s nos dois bancos, e a consulta por categoria de causa sem filtro de UF leva 0,4 a 1,1 s no PostgreSQL e cerca de 9,5 s no MongoDB, por isso o painel sempre filtra por ano e UF. As Figuras 8 e 9 são capturas de tela, e as demais estão em reports/figures."
+   "texto": "O painel (app/streamlit_app.py) tem seis páginas: visão geral, com indicadores anuais, a série de mortos e multas, a comparação entre o Paraná e o Brasil e o ranking das UFs; quando acontece, com o mapa de calor por hora e dia da semana, o calendário diário de mortes e a sazonalidade; quem e com o quê, com a pirâmide etária dos mortos, os veículos e as combinações de causa e tipo de acidente; onde, com o mapa coroplético das UFs, o mapa 3D de mortes por município e o perfil das rodovias por quilômetro; fiscalização e acidentes, com a dispersão animada por ano e as infrações mais frequentes; e desempenho, que lê benchmarks/resultados.csv. O visual, em tema escuro, foi desenhado na ferramenta Superdesign e implementado no Streamlit com folha de estilo e tema Plotly próprios. Um seletor escolhe a fonte, PostgreSQL ou MongoDB, e os filtros de período, região, UF e grupo de causa ou de infração são aplicados na consulta ao banco, não depois. Para que o MongoDB não percorra as 92 milhões de multas a cada interação, foram criadas oito visões materializadas no PostgreSQL e oito coleções equivalentes no MongoDB, calculadas a partir das fatos já carregadas. Cada consulta do painel responde em até 0,13 s no PostgreSQL e 0,5 s no MongoDB, e as páginas carregam entre 0,2 e 1,2 s após a primeira conexão. Os testes automatizados confirmaram resultados idênticos nas duas fontes em todas as consultas. As Figuras 8 e 9 são capturas de tela do painel."
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/dashboard/painel_visao_geral_postgresql.png",
+   "caminho": "reports/figures/dashboard/painel_relatorio_visao_geral.png",
    "largura_cm": 11,
    "legenda": "Figura 8 - Painel Streamlit, visão geral com a fonte PostgreSQL"
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/dashboard/painel_analises_mongodb.png",
+   "caminho": "reports/figures/dashboard/painel_relatorio_onde.png",
    "largura_cm": 11,
-   "legenda": "Figura 9 - Painel Streamlit, análises com a fonte MongoDB"
+   "legenda": "Figura 9 - Painel Streamlit, página Onde com a fonte MongoDB"
   },
   {
    "t": "secao",
