@@ -51,9 +51,9 @@ def backend(fonte):
 
 
 @st.cache_data(ttl=600, show_spinner='Consultando...')
-def consultar(fonte, metodo, ano_ini, ano_fim, ufs, categoria):
-    """Resultado e segundos de uma consulta; a chave do cache inclui fonte e todos os filtros."""
-    return getattr(backend(fonte), metodo)(Filters(ano_ini, ano_fim, ufs, categoria))
+def consultar(fonte, metodo, ano_ini, ano_fim, ufs, categoria, extra=()):
+    """Resultado e segundos de uma consulta; a chave do cache inclui fonte, filtros e argumentos extras do método (ano, br, n...)."""
+    return getattr(backend(fonte), metodo)(Filters(ano_ini, ano_fim, ufs, categoria), *extra)
 
 
 @st.cache_data(ttl=3600)
@@ -199,7 +199,7 @@ def sidebar(categoria=None):
     ufs = tuple(ufs) if ufs else (tuple(candidatas) if regs else ())
     cat = None
     if categoria:
-        rotulo, lista = ('Causa do acidente (grupo)', op['causas']) if categoria == 'causa' else ('Grupo de infração', op['infracoes'])
+        rotulo, lista = ('Causa (grupo)', op['causas']) if categoria == 'causa' else ('Grupo de infração', op['infracoes'])
         escolha = st.sidebar.selectbox(rotulo, [TODAS] + lista, key=f'cat_{categoria}')
         cat = None if escolha == TODAS else escolha
     return fonte, Filters(ano_ini, ano_fim, ufs, cat)
@@ -210,9 +210,10 @@ def _tempos():
     return st.session_state.setdefault('_consultas', [])
 
 
-def consulta(fonte, metodo, f):
-    """Executa (com cache) e registra o tempo da consulta para o selo do cabeçalho da página."""
-    r, seg = consultar(fonte, metodo, f.ano_ini, f.ano_fim, f.ufs, f.categoria)
+def consulta(fonte, metodo, f, *extra):
+    """Executa (com cache) e registra o tempo da consulta para o selo do cabeçalho da página; extra = argumentos além dos filtros
+    (ex.: ano em mortos_por_dia, br em perfil_br, n em top_enquadramentos)."""
+    r, seg = consultar(fonte, metodo, f.ano_ini, f.ano_fim, f.ufs, f.categoria, extra)
     _tempos().append((metodo, seg))
     _desenhar_cabecalho(fonte)
     return r, seg
