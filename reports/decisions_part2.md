@@ -112,3 +112,10 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 63 | 2026-12-03 | Carga com `COPY` em CSV gerado pelo pyarrow (~600 mil linhas/s), retomável por partição (registro na mesma transação do COPY) | Rápido, distingue nulo de texto vazio, e uma partição pela metade nunca conta como feita | Execução |
 | 64 | 2026-12-03 | Fatos sem índice B-tree em `sk_tempo`/`sk_local`; só BRIN em `ano` e índice em `sk_infracao` | Com os B-tree o planejador escolhia nested loop e a q10 levava mais de 7 min; sem eles, 15 s (seq scan + hash join) | Execução |
 | 65 | 2026-12-03 | Postgres ajustado para carga em lote dentro de 2 GB (parâmetros no compose) | Limite de memória do container | Execução |
+
+## Visualizações
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 66 | 2026-12-03 | Série mortos × multas em dois painéis com eixo próprio, em vez de eixo duplo | Eixo duplo induz leitura de correlação pela escala escolhida | Execução |
+| 67 | 2026-12-03 | Gráficos de fiscalização × mortes trazem no rodapé que a fiscalização acompanha o tráfego e a relação não é causal | Trechos movimentados têm mais multas e mais acidentes ao mesmo tempo (fator de confusão: volume de tráfego) | Execução |
