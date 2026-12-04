@@ -25,6 +25,8 @@ from config import PRF_DIR, UF_REGIONS
 from fines_rules import ENQ_REGEX, FINES_MISSING_TOKENS, canonical_column, km_band_expr
 
 REPORTS_DIR = ROOT_DIR / 'reports'
+SPARK_RUNS_DIR = REPORTS_DIR / 'spark_runs'  # métricas dos jobs (stages, tempos)
+DATA_QUALITY_DIR = REPORTS_DIR / 'data_quality'  # log de limpeza
 MANIFEST_PATH = PRF_DIR / '_manifest.json'
 
 # colunas de texto que existem no silver depois do mapa de cabeçalhos (o resto das colunas originais é ignorado)
@@ -288,7 +290,7 @@ def main():
     parser = argparse.ArgumentParser(description='Silver das multas da PRF em Spark (bronze lida do HDFS).')
     parser.add_argument('--years', type=int, nargs='+', help='restringe a esses anos (para testes)')
     parser.add_argument('--out', default=f'{SILVER}/fines', help='destino da silver (padrão: /datalake/silver/fines no HDFS)')
-    parser.add_argument('--log', help='CSV do log (padrão: reports/cleaning_log_spark.csv, só em execução completa)')
+    parser.add_argument('--log', help='CSV do log (padrão: reports/data_quality/cleaning_log_spark.csv, só em execução completa)')
     parser.add_argument('--manifest', default=str(MANIFEST_PATH))
     args = parser.parse_args()
 
@@ -318,7 +320,7 @@ def main():
         print(f"{year}: {stats['antes']} linhas lidas, {stats['depois']} no silver ({stats['repetidas']} repetidas, "
               f"{stats['aspas']} com aspas sem fechar) em {time.time() - step:.0f} s", flush=True)
 
-    log_path = args.log or (None if args.years else str(REPORTS_DIR / 'cleaning_log_spark.csv'))
+    log_path = args.log or (None if args.years else str(DATA_QUALITY_DIR / 'cleaning_log_spark.csv'))
     if log_path:
         merge_log(all_rows, log_path)
         print(f'Log em {log_path}', flush=True)
@@ -326,14 +328,14 @@ def main():
     import pandas as pd
 
     suffix = '_teste' if args.years else ''
-    pd.DataFrame(year_stats).to_csv(REPORTS_DIR / f'spark_silver_fines_years{suffix}.csv', index=False)
+    pd.DataFrame(year_stats).to_csv(SPARK_RUNS_DIR / f'spark_silver_fines_years{suffix}.csv', index=False)
 
     elapsed = time.time() - start
     from silver_accidents import save_stages
 
-    n_stages = save_stages(spark, REPORTS_DIR / f'spark_silver_fines_stages{suffix}.csv')
+    n_stages = save_stages(spark, SPARK_RUNS_DIR / f'spark_silver_fines_stages{suffix}.csv')
     sc = spark.sparkContext
-    (REPORTS_DIR / f'spark_silver_fines_job{suffix}.json').write_text(json.dumps({
+    (SPARK_RUNS_DIR / f'spark_silver_fines_job{suffix}.json').write_text(json.dumps({
         'aplicacao': sc.applicationId, 'tempo_total_s': round(elapsed, 1), 'estagios': n_stages
     }, indent=2))
     print(f'\nSilver das multas em {args.out}; {elapsed:.0f} s em {n_stages} estágios', flush=True)

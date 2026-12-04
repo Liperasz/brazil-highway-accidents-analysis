@@ -5,13 +5,13 @@ import pandas as pd
 import polars as pl
 
 from cleaning import STEPS, build_municipality_lookup, build_population, clean_year
-from config import DATA_DIR, PRF_DATASETS, PRF_DIR, REPORTS_DIR
+from config import DATA_DIR, DATA_QUALITY_DIR, PRF_DATASETS, PRF_DIR
 from load import load_municipalities, load_population
 
 
 SILVER_DIR = DATA_DIR / 'silver'
 GOLD_DIR = DATA_DIR / 'gold'
-LOG_PATH = REPORTS_DIR / 'cleaning_log.csv'
+LOG_PATH = DATA_QUALITY_DIR / 'cleaning_log.csv'
 
 
 def write_partition(df, table, year):

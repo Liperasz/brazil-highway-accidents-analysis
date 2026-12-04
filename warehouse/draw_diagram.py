@@ -1,4 +1,4 @@
-# desenha a constelação de fatos do gold (mesmo modelo de warehouse/diagram.md) em reports/figures/p2_diagrama_estrela.png
+# desenha a constelação de fatos do gold (mesmo modelo de warehouse/diagram.md) em reports/figures/part2/p2_diagrama_estrela.png
 import sys
 from pathlib import Path
 
@@ -64,7 +64,7 @@ def draw():
         ax.add_patch(FancyBboxPatch((x, 0.3), 0.35, 0.25, boxstyle='round,pad=0.01', facecolor=color, edgecolor='#333333', zorder=3))
         ax.text(x + 0.5, 0.42, label, va='center', fontsize=9)
     ax.text(13.9, 0.0, 'Fonte: elaboração própria a partir de warehouse/gold_dictionary.md', ha='right', fontsize=8, color='#555555')
-    out = ROOT_DIR / 'reports' / 'figures' / 'p2_diagrama_estrela.png'
+    out = ROOT_DIR / 'reports' / 'figures' / 'part2' / 'p2_diagrama_estrela.png'
     fig.savefig(out, dpi=170, bbox_inches='tight', facecolor='white')
     print(out)
 

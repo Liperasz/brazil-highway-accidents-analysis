@@ -287,7 +287,7 @@ def hdfs_bytes(path):
 
 def csv_raw_mb():
 
-    meta = pd.read_csv(ROOT_DIR / 'reports' / 'collection_metadata.csv')
+    meta = pd.read_csv(ROOT_DIR / 'reports' / 'data_quality' / 'collection_metadata.csv')
     meta = meta[meta.fonte == 'PRF']
 
     return float(meta.tamanho_csv_mb.sum())

@@ -145,7 +145,7 @@
     },
     {
       "t": "imagem",
-      "caminho": "reports/figures/09_antes_depois_limpeza.png",
+      "caminho": "reports/figures/part1/09_antes_depois_limpeza.png",
       "largura_cm": 15,
       "legenda": "Figura 1 - Categorias e ausentes antes e depois da limpeza"
     },
@@ -163,7 +163,7 @@
     },
     {
       "t": "imagem",
-      "caminho": "reports/figures/03_mapa_taxa_uf.png",
+      "caminho": "reports/figures/part1/03_mapa_taxa_uf.png",
       "largura_cm": 10.5,
       "legenda": "Figura 2 - Mortes por 100 mil habitantes por UF (média de 2017 a 2025)"
     },
@@ -173,7 +173,7 @@
     },
     {
       "t": "imagem",
-      "caminho": "reports/figures/04_parana_x_regioes.png",
+      "caminho": "reports/figures/part1/04_parana_x_regioes.png",
       "largura_cm": 15,
       "legenda": "Figura 3 - Taxa de mortes do Paraná, do Sul, do Sudeste e do Brasil"
     },
@@ -183,7 +183,7 @@
     },
     {
       "t": "imagem",
-      "caminho": "reports/figures/12_acidentes_x_letalidade_uf.png",
+      "caminho": "reports/figures/part1/12_acidentes_x_letalidade_uf.png",
       "largura_cm": 13,
       "legenda": "Figura 4 - Acidentes por habitante e letalidade por UF (2017 a 2025)"
     },
@@ -197,7 +197,7 @@
     },
     {
       "t": "imagem",
-      "caminho": "reports/figures/05_trechos_parana.png",
+      "caminho": "reports/figures/part1/05_trechos_parana.png",
       "largura_cm": 14,
       "legenda": "Figura 5 - Trechos de 10 km do Paraná com mais mortes (2017 a 2025)"
     },
@@ -211,7 +211,7 @@
     },
     {
       "t": "imagem",
-      "caminho": "reports/figures/01_mortos_por_mes.png",
+      "caminho": "reports/figures/part1/01_mortos_por_mes.png",
       "largura_cm": 15,
       "legenda": "Figura 6 - Mortes por mês e média móvel de 12 meses"
     },
@@ -221,7 +221,7 @@
     },
     {
       "t": "imagem",
-      "caminho": "reports/figures/06_letalidade_dia_hora.png",
+      "caminho": "reports/figures/part1/06_letalidade_dia_hora.png",
       "largura_cm": 15,
       "legenda": "Figura 7 - Letalidade por dia da semana e hora"
     },
@@ -235,7 +235,7 @@
     },
     {
       "t": "imagem",
-      "caminho": "reports/figures/07_letalidade_tipo_causa.png",
+      "caminho": "reports/figures/part1/07_letalidade_tipo_causa.png",
       "largura_cm": 15,
       "legenda": "Figura 8 - Letalidade por tipo de acidente e por grupo de causa (2017 a 2025)"
     },
@@ -249,7 +249,7 @@
     },
     {
       "t": "imagem",
-      "caminho": "reports/figures/08_idade_mortos_veiculo.png",
+      "caminho": "reports/figures/part1/08_idade_mortos_veiculo.png",
       "largura_cm": 15,
       "legenda": "Figura 9 - Idade de mortos e sobreviventes por tipo de veículo"
     },

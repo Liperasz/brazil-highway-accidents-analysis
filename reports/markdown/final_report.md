@@ -45,7 +45,7 @@ Tabela 2 - Principais decisões de limpeza
 
 A Figura 1 mostra o efeito da limpeza: as categorias diferentes caem quase pela metade, e os ausentes só aumentam nas colunas em que havia valores impossíveis, como idade acima de 110 anos, que viraram nulo. Também foram conferidos o número de mortos por ano, que se manteve igual ao da base bruta exceto pelas linhas removidas, e a ausência de qualquer texto de valor ausente na base tratada.
 
-![Figura 1 - Categorias e ausentes antes e depois da limpeza](../figures/09_antes_depois_limpeza.png)
+![Figura 1 - Categorias e ausentes antes e depois da limpeza](../figures/part1/09_antes_depois_limpeza.png)
 
 Figura 1 - Categorias e ausentes antes e depois da limpeza
 
@@ -55,19 +55,19 @@ Figura 1 - Categorias e ausentes antes e depois da limpeza
 
 Entre 2017 e 2025, o Mato Grosso possui a maior taxa de mortes nas BRs (6,5 por 100 mil habitantes), seguido por Tocantins e Rondônia, enquanto Amazonas e São Paulo ficam abaixo de 1. O Paraná aparece na 6ª posição, com 4,8 (Figura 2). As taxas mais altas ficam no Centro-Oeste, em Tocantins e Rondônia e em Santa Catarina e no Paraná, enquanto o Rio Grande do Sul, com 2,8, fica abaixo da média do Sul.
 
-![Figura 2 - Mortes por 100 mil habitantes por UF (média de 2017 a 2025)](../figures/03_mapa_taxa_uf.png)
+![Figura 2 - Mortes por 100 mil habitantes por UF (média de 2017 a 2025)](../figures/part1/03_mapa_taxa_uf.png)
 
 Figura 2 - Mortes por 100 mil habitantes por UF (média de 2017 a 2025)
 
 Desde 2010, a taxa do Paraná fica acima da do Sul, do Sudeste e do Brasil em todos os anos (Figura 3). Em 2025, por exemplo, o Paraná registrou 5,0 mortes por 100 mil habitantes, contra 4,3 no Sul, 1,7 no Sudeste e 2,8 no Brasil.
 
-![Figura 3 - Taxa de mortes do Paraná, do Sul, do Sudeste e do Brasil](../figures/04_parana_x_regioes.png)
+![Figura 3 - Taxa de mortes do Paraná, do Sul, do Sudeste e do Brasil](../figures/part1/04_parana_x_regioes.png)
 
 Figura 3 - Taxa de mortes do Paraná, do Sul, do Sudeste e do Brasil
 
 A Figura 4 relaciona a frequência e a letalidade dos acidentes em cada UF. A correlação de Spearman é de -0,46, ou seja, as UFs com menos acidentes registrados por habitante, como Maranhão e Pará, têm acidentes bem mais letais, enquanto Santa Catarina e Paraná registram muitos acidentes com letalidade menor. Isso pode indicar que acidentes leves são menos registrados em algumas UFs, o que deixa as comparações de letalidade entre estados com uma ressalva.
 
-![Figura 4 - Acidentes por habitante e letalidade por UF (2017 a 2025)](../figures/12_acidentes_x_letalidade_uf.png)
+![Figura 4 - Acidentes por habitante e letalidade por UF (2017 a 2025)](../figures/part1/12_acidentes_x_letalidade_uf.png)
 
 Figura 4 - Acidentes por habitante e letalidade por UF (2017 a 2025)
 
@@ -75,7 +75,7 @@ Figura 4 - Acidentes por habitante e letalidade por UF (2017 a 2025)
 
 Dividindo as BRs em trechos de 10 km, a BR-277 aparece em 5 dos 12 trechos com mais mortes de 2017 a 2025, e os dois trechos mais críticos são o km 660 a 670 da BR-376 e o início da BR-277, com 65 mortos cada (Figura 5). Em números absolutos, Curitiba (287 mortos), São José dos Pinhais (232) e Cascavel (200) lideram. Já por habitante, as maiores taxas ficam em municípios do interior, como Candói, Tibagi e Ortigueira, com 48 a 61 mortes por 100 mil habitantes por ano.
 
-![Figura 5 - Trechos de 10 km do Paraná com mais mortes (2017 a 2025)](../figures/05_trechos_parana.png)
+![Figura 5 - Trechos de 10 km do Paraná com mais mortes (2017 a 2025)](../figures/part1/05_trechos_parana.png)
 
 Figura 5 - Trechos de 10 km do Paraná com mais mortes (2017 a 2025)
 
@@ -83,13 +83,13 @@ Figura 5 - Trechos de 10 km do Paraná com mais mortes (2017 a 2025)
 
 As mortes caem de 8,7 mil em 2011 para 5,3 mil em 2018 e voltam a subir até 6,0 mil em 2025 (Figura 6). Em 2020, os acidentes caíram até 29% em abril em relação à média de 2018 e 2019, porém as mortes de outubro a dezembro ficaram de 16% a 20% acima, ou seja, a queda do movimento no início da pandemia não se manteve nas mortes do fim do ano.
 
-![Figura 6 - Mortes por mês e média móvel de 12 meses](../figures/01_mortos_por_mes.png)
+![Figura 6 - Mortes por mês e média móvel de 12 meses](../figures/part1/01_mortos_por_mes.png)
 
 Figura 6 - Mortes por mês e média móvel de 12 meses
 
 A letalidade, medida em mortos a cada 100 acidentes, muda bastante com o horário: na madrugada do fim de semana chega a 10,8, contra 3,3 na manhã de dias úteis (Figura 7). Pelo critério da fase do dia, amanhecer e plena noite passam de 11 mortos a cada 100 acidentes no BAT, enquanto a média geral é de 8.
 
-![Figura 7 - Letalidade por dia da semana e hora](../figures/06_letalidade_dia_hora.png)
+![Figura 7 - Letalidade por dia da semana e hora](../figures/part1/06_letalidade_dia_hora.png)
 
 Figura 7 - Letalidade por dia da semana e hora
 
@@ -97,7 +97,7 @@ Figura 7 - Letalidade por dia da semana e hora
 
 A colisão frontal é o tipo mais letal, com 37,9 mortos a cada 100 acidentes, seguida pelo atropelamento de pedestre, com 28,8 (Figura 8). Entre as causas, os grupos ligados a pedestre (29,7) e a ultrapassagem e contramão (17,7) se destacam, o que mostra que os acidentes mais graves envolvem impacto de frente ou pessoas sem proteção.
 
-![Figura 8 - Letalidade por tipo de acidente e por grupo de causa (2017 a 2025)](../figures/07_letalidade_tipo_causa.png)
+![Figura 8 - Letalidade por tipo de acidente e por grupo de causa (2017 a 2025)](../figures/part1/07_letalidade_tipo_causa.png)
 
 Figura 8 - Letalidade por tipo de acidente e por grupo de causa (2017 a 2025)
 
@@ -105,7 +105,7 @@ Figura 8 - Letalidade por tipo de acidente e por grupo de causa (2017 a 2025)
 
 Das 128 mil vítimas fatais, 81% são homens. Em todos os veículos analisados, a mediana de idade de quem morre é maior que a de quem sobrevive (Figura 9), e as pessoas com 60 anos ou mais são 7,7% dos envolvidos mas 12,9% dos mortos. Desde 2017, as motocicletas respondem por 27,6% das mortes, quase o mesmo que os automóveis (29,6%). Quanto às condições, nevoeiro e neblina (13,6 mortos a cada 100 acidentes) e pontes (12,3) são as situações mais letais.
 
-![Figura 9 - Idade de mortos e sobreviventes por tipo de veículo](../figures/08_idade_mortos_veiculo.png)
+![Figura 9 - Idade de mortos e sobreviventes por tipo de veículo](../figures/part1/08_idade_mortos_veiculo.png)
 
 Figura 9 - Idade de mortos e sobreviventes por tipo de veículo
 

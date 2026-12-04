@@ -23,6 +23,8 @@ from common import ACCIDENTS_ALL_CAUSES_SCHEMA, ACCIDENTS_BY_PERSON_SCHEMA, BRON
 from config import METADATA_PATH, PRF_DATASETS
 
 REPORTS_DIR = ROOT_DIR / 'reports'
+SPARK_RUNS_DIR = REPORTS_DIR / 'spark_runs'  # métricas dos jobs (stages, tempos)
+DATA_QUALITY_DIR = REPORTS_DIR / 'data_quality'  # log de limpeza
 SCHEMAS = {'all_causes': ACCIDENTS_ALL_CAUSES_SCHEMA, 'by_person': ACCIDENTS_BY_PERSON_SCHEMA}
 
 
@@ -104,7 +106,7 @@ def main():
     parser = argparse.ArgumentParser(description='Silver de acidentes da PRF em Spark (bronze lida do HDFS).')
     parser.add_argument('--years', type=int, nargs='+', help='restringe a esses anos (para testes)')
     parser.add_argument('--out', default=SILVER, help='destino da silver (padrão: /datalake/silver no HDFS)')
-    parser.add_argument('--log', default=str(REPORTS_DIR / 'cleaning_log_spark.csv'))
+    parser.add_argument('--log', default=str(DATA_QUALITY_DIR / 'cleaning_log_spark.csv'))
     args = parser.parse_args()
 
     spark = get_spark('silver_acidentes')
@@ -148,8 +150,8 @@ def main():
     df_log = merge_cleaning_log(df_log, args.log, fines=False)
 
     elapsed = time.time() - start
-    n_stages = save_stages(spark, REPORTS_DIR / 'spark_silver_stages.csv')
-    (REPORTS_DIR / 'spark_silver_job.json').write_text(json.dumps({
+    n_stages = save_stages(spark, SPARK_RUNS_DIR / 'spark_silver_stages.csv')
+    (SPARK_RUNS_DIR / 'spark_silver_job.json').write_text(json.dumps({
         'aplicacao': spark.sparkContext.applicationId, 'tempo_total_s': round(elapsed, 1), 'estagios': n_stages
     }, indent=2))
     print(f"\nSilver em {args.out}; log em {args.log}; {elapsed:.0f} s em {n_stages} estágios", flush=True)

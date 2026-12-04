@@ -13,7 +13,7 @@ __pycache__/
 .vscode/
 
 # arquivo intermediário da geração dos relatórios
-reports/*.docx
+reports/**/*.docx
 
 # parte 2
 .env

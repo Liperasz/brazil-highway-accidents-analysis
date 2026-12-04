@@ -22,6 +22,7 @@ from common import GOLD, SILVER, get_spark
 from config import UF_REGIONS
 
 REPORTS_DIR = ROOT_DIR / 'reports'
+SPARK_RUNS_DIR = REPORTS_DIR / 'spark_runs'  # métricas dos jobs (stages, tempos)
 
 # código IBGE de cada UF (a linha "Município não informado" da UF usa sk_local = -código; PR = -41)
 UF_IBGE = {
@@ -339,8 +340,8 @@ def main():
     from silver_accidents import save_stages
 
     suffix = '_teste' if args.years else ''
-    n_stages = save_stages(spark, REPORTS_DIR / f'spark_gold_stages{suffix}.csv')
-    (REPORTS_DIR / f'spark_gold_job{suffix}.json').write_text(json.dumps({
+    n_stages = save_stages(spark, SPARK_RUNS_DIR / f'spark_gold_stages{suffix}.csv')
+    (SPARK_RUNS_DIR / f'spark_gold_job{suffix}.json').write_text(json.dumps({
         'aplicacao': spark.sparkContext.applicationId, 'tempo_total_s': round(elapsed, 1), 'estagios': n_stages,
         'tempo_por_tabela_s': times
     }, indent=2))

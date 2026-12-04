@@ -35,7 +35,7 @@ Entre os achados, o Mato Grosso tem a maior taxa de mortes nas BRs de 2017 a 202
 
 ### 4.1 Substituições em Relação ao Enunciado
 
-O fluxo é: fonte oficial, script de ingestão, HDFS Bronze, job Spark de limpeza, HDFS Silver, job Spark de modelagem, Gold, carga nos bancos e painel. Quatro pontos diferem do previsto no enunciado, todos decididos no início da execução e registrados no arquivo reports/decisions_part2.md, que reúne as 88 decisões da Parte 2.
+O fluxo é: fonte oficial, script de ingestão, HDFS Bronze, job Spark de limpeza, HDFS Silver, job Spark de modelagem, Gold, carga nos bancos e painel. Quatro pontos diferem do previsto no enunciado, todos decididos no início da execução e registrados no arquivo reports/part2/decisions_part2.md, que reúne as 89 decisões da Parte 2.
 
 | Item | Previsto | Realizado | Consequência |
 |---|---|---|---|
@@ -79,7 +79,7 @@ A silver é gravada em Parquet particionado por ano (19 partições). A chave an
 
 Todas as regras do log da Parte 1 foram reimplementadas em PySpark (spark/cleaning_spark.py), com junção por broadcast da tabela de municípios do IBGE, agregação por acidente em Spark SQL, função de janela para manter a primeira ocorrência (row_number por ano, id e pesid) e para interpolar a população de 2023. O índice de linha criado na leitura garante que o resultado não varie entre execuções. A validação contra a silver da Parte 1 fez 1.820 comparações (linhas, soma de mortos e nulos por coluna, ano e tabela), e todas tiveram diferença zero. O job de acidentes levou 579 s (276 estágios, 2.739 tarefas e cerca de 2,9 GB de shuffle) e o das multas 2.162 s, ou 36 minutos (334 estágios e 5,7 GB de shuffle). A silver das multas tem 92.215.555 linhas, 33 a menos que a bronze, todas removidas pela regra de duplicadas.
 
-As multas exigiram decisões novas, registradas em reports/cleaning_log_spark.csv e em reports/quality_issues_fines.csv (13 problemas). A Tabela 3 resume as principais.
+As multas exigiram decisões novas, registradas em reports/data_quality/cleaning_log_spark.csv e em reports/data_quality/quality_issues_fines.csv (13 problemas). A Tabela 3 resume as principais.
 
 | Problema | Decisão | Linhas afetadas |
 |---|---|---|
@@ -105,7 +105,7 @@ A Gold é gerada por spark/gold.py em 233 s (99 estágios, 18 MB de shuffle, poi
 
 O modelo é uma constelação de fatos com dois processos de negócio que compartilham tempo e lugar: o sinistro (fato_acidente_pessoa, uma linha por pessoa envolvida em um acidente, 4.878.875 linhas) e a fiscalização (fato_infracao, uma linha por multa, 92.215.555 linhas). Não existe identificador que ligue uma multa a um acidente, então a relação entre as duas fatos é feita por dimensões conformadas, ou seja, por lugar e tempo.
 
-![Figura 1 - Constelação de fatos do gold, com as dimensões compartilhadas e exclusivas](../figures/p2_diagrama_estrela.png)
+![Figura 1 - Constelação de fatos do gold, com as dimensões compartilhadas e exclusivas](../figures/part2/p2_diagrama_estrela.png)
 
 Figura 1 - Constelação de fatos do gold, com as dimensões compartilhadas e exclusivas
 
@@ -181,33 +181,33 @@ O script benchmarks/compare_results.py confirmou que as 10 consultas devolvem o 
 
 As visualizações partem da Gold e seguem a convenção da Parte 1, com a conclusão no título. Em 2025, o Tocantins teve a maior taxa de mortes em rodovias federais, 6,4 por 100 mil habitantes, 13 vezes a de São Paulo (Figura 2).
 
-![Figura 2 - Taxa de mortes por 100 mil habitantes por UF em 2025](../figures/p2_01_uf_death_rate_2025.png)
+![Figura 2 - Taxa de mortes por 100 mil habitantes por UF em 2025](../figures/part2/p2_01_uf_death_rate_2025.png)
 
 Figura 2 - Taxa de mortes por 100 mil habitantes por UF em 2025
 
 De 2007 a 2025, as multas subiram de 1,9 para 10,2 milhões por ano, enquanto as mortes caíram de 8.674 em 2011 para 6.043 em 2025 (Figura 3). As duas séries aparecem em painéis separados, porque um eixo duplo sugeriria correlação pela escala escolhida, e a lacuna de junho de 2024 está marcada. Entre os grupos, as multas por velocidade passaram de 1,3 milhão em 2022 para 7,2 milhões em 2025, 71% do total (Figura 4), com uma série irregular que sugere mudanças no registro.
 
-![Figura 3 - Mortes e multas por ano no Brasil (2007 a 2025)](../figures/p2_02_deaths_fines_series.png)
+![Figura 3 - Mortes e multas por ano no Brasil (2007 a 2025)](../figures/part2/p2_02_deaths_fines_series.png)
 
 Figura 3 - Mortes e multas por ano no Brasil (2007 a 2025)
 
-![Figura 4 - Multas por grupo de infração e ano](../figures/p2_03_fines_by_group.png)
+![Figura 4 - Multas por grupo de infração e ano](../figures/part2/p2_03_fines_by_group.png)
 
 Figura 4 - Multas por grupo de infração e ano
 
 Na relação entre fiscalização e mortes, os trechos do quartil mais fiscalizado registram 1,92 morte por trecho-ano, contra 0,11 no menos fiscalizado, 17 vezes mais (Figura 5). Entre as UFs, a correlação entre o logaritmo das multas de velocidade por habitante e a taxa de mortes é de 0,36, ou seja, positiva (Figura 6). Os dois gráficos trazem a ressalva de que a fiscalização acompanha o tráfego, já que trechos movimentados têm mais multas e mais acidentes ao mesmo tempo, e o volume de tráfego é um fator de confusão que a base não controla.
 
-![Figura 5 - Mortes por trecho-ano por quartil de fiscalização](../figures/p2_04_enforcement_quartile_deaths.png)
+![Figura 5 - Mortes por trecho-ano por quartil de fiscalização](../figures/part2/p2_04_enforcement_quartile_deaths.png)
 
 Figura 5 - Mortes por trecho-ano por quartil de fiscalização
 
-![Figura 6 - Multas de velocidade por habitante e taxa de mortes por UF](../figures/p2_07_speed_fines_vs_deaths_uf.png)
+![Figura 6 - Multas de velocidade por habitante e taxa de mortes por UF](../figures/part2/p2_07_speed_fines_vs_deaths_uf.png)
 
 Figura 6 - Multas de velocidade por habitante e taxa de mortes por UF
 
-No Paraná, Contenda lidera a taxa municipal de 2025 (60,0 por 100 mil habitantes), e as cinco maiores taxas são de municípios de 11 a 20 mil habitantes, o que mostra a instabilidade de taxas em cidades pequenas (Figura 7). Há ainda um gráfico interativo (reports/figures/p2_interativo_monthly_uf.html), com seletor de UF, para mortes e multas mensais.
+No Paraná, Contenda lidera a taxa municipal de 2025 (60,0 por 100 mil habitantes), e as cinco maiores taxas são de municípios de 11 a 20 mil habitantes, o que mostra a instabilidade de taxas em cidades pequenas (Figura 7). Há ainda um gráfico interativo (reports/figures/part2/p2_interativo_monthly_uf.html), com seletor de UF, para mortes e multas mensais.
 
-![Figura 7 - Taxa de mortes dos municípios do Paraná em 2025](../figures/p2_05_pr_municipal_death_rate_2025.png)
+![Figura 7 - Taxa de mortes dos municípios do Paraná em 2025](../figures/part2/p2_05_pr_municipal_death_rate_2025.png)
 
 Figura 7 - Taxa de mortes dos municípios do Paraná em 2025
 
@@ -215,11 +215,11 @@ Figura 7 - Taxa de mortes dos municípios do Paraná em 2025
 
 O painel (app/streamlit_app.py) tem três páginas: visão geral com indicadores, análises com o mapa coroplético e desempenho, que lê benchmarks/resultados.csv. Um seletor escolhe a fonte, PostgreSQL ou MongoDB, e os filtros de período, UF e grupo de causa são aplicados na consulta ao banco, não depois. Cada tela mostra a fonte e o tempo de resposta, e há cache de dados e de conexões. Um teste automatizado das 3 páginas nas 2 fontes não gerou exceção, e os indicadores foram idênticos. Os agregados respondem em 0,01 a 0,02 s nos dois bancos, e a consulta por categoria de causa sem filtro de UF leva 0,4 a 1,1 s no PostgreSQL e cerca de 9,5 s no MongoDB, por isso o painel sempre filtra por ano e UF. As Figuras 8 e 9 são capturas de tela, e as demais estão em reports/figures.
 
-![Figura 8 - Painel Streamlit, visão geral com a fonte PostgreSQL](../figures/painel_visao_geral_postgresql.png)
+![Figura 8 - Painel Streamlit, visão geral com a fonte PostgreSQL](../figures/dashboard/painel_visao_geral_postgresql.png)
 
 Figura 8 - Painel Streamlit, visão geral com a fonte PostgreSQL
 
-![Figura 9 - Painel Streamlit, análises com a fonte MongoDB](../figures/painel_analises_mongodb.png)
+![Figura 9 - Painel Streamlit, análises com a fonte MongoDB](../figures/dashboard/painel_analises_mongodb.png)
 
 Figura 9 - Painel Streamlit, análises com a fonte MongoDB
 
@@ -248,19 +248,19 @@ A fração de dados do E1 é um conjunto de anos pela participação nas linhas:
 
 No E0, o schema explícito teve mediana de 3,53 s contra 5,59 s da inferência. No E1 (Figura 10), o polars limpou os acidentes em 0,96 s, 6,7 s e 18,7 s nas três frações, contra 79,6 s, 244,9 s e 575,7 s do PySpark, 31 vezes mais na fração completa, sem ponto de cruzamento. O tempo total do spark-submit foi de 107 s, 277 s e 603 s. O PySpark também usou mais memória (pico de 2,7 GB de heap nos executores, contra 1,7 GB do polars) e fez 5,9 GB de shuffle na fração 1,0. Os 7,44 milhões de linhas, bem abaixo do volume em que a distribuição compensa, não justificam o custo de coordenação entre executores.
 
-![Figura 10 - Tempo da limpeza dos acidentes: polars x PySpark por fração dos dados](../figures/p2_perf_01_polars_vs_pyspark.png)
+![Figura 10 - Tempo da limpeza dos acidentes: polars x PySpark por fração dos dados](../figures/performance/p2_perf_01_polars_vs_pyspark.png)
 
 Figura 10 - Tempo da limpeza dos acidentes: polars x PySpark por fração dos dados
 
 No E2 (Figura 11), a agregação das multas levou 27,7 s com 1 executor, 21,7 s com 2 e 23,6 s com 4, um speedup de 1,28 e 1,17 vez. O ganho é pequeno porque os dois workers dividem a mesma CPU de 8 threads e o mesmo disco, e a divisão em tarefas acrescenta custo, então o resultado mede a limitação do host único e não a escalabilidade do Spark em um cluster real.
 
-![Figura 11 - Tempo e speedup por número de executores](../figures/p2_perf_02_speedup_executors.png)
+![Figura 11 - Tempo e speedup por número de executores](../figures/performance/p2_perf_02_speedup_executors.png)
 
 Figura 11 - Tempo e speedup por número de executores
 
 No E3 (Figura 12), a Gold foi 2,1 vez mais rápida que a Silver só na q08 (10,6 s contra 21,8 s), a consulta que varre as multas; a q02 (6,5 s contra 6,6 s) e a q06 (6,4 s contra 5,8 s) empataram, dominadas por um custo fixo por job. O resultado da Silver foi conferido igual ao da Gold. O tempo total do spark-submit foi de 35 a 53 s por consulta.
 
-![Figura 12 - Consultas no Spark SQL, Silver x Gold](../figures/p2_perf_04_silver_vs_gold.png)
+![Figura 12 - Consultas no Spark SQL, Silver x Gold](../figures/performance/p2_perf_04_silver_vs_gold.png)
 
 Figura 12 - Consultas no Spark SQL, Silver x Gold
 
@@ -278,25 +278,25 @@ O E4 compara as 10 consultas nos três ambientes (Tabela 8 e Figura 13). O Postg
 
 Tabela 8 - Mediana do tempo das consultas por tecnologia (5 repetições)
 
-![Figura 13 - Tempo das 10 consultas: Spark SQL, PostgreSQL e MongoDB](../figures/p2_perf_05_engines_per_query.png)
+![Figura 13 - Tempo das 10 consultas: Spark SQL, PostgreSQL e MongoDB](../figures/performance/p2_perf_05_engines_per_query.png)
 
 Figura 13 - Tempo das 10 consultas: Spark SQL, PostgreSQL e MongoDB
 
 No E5 (Figura 14), os 22,3 GB de CSV bruto viram 2,1 GB de Parquet na Silver e 706 MB na Gold, 32 vezes menos que o CSV, contra 8,2 GB no PostgreSQL e 11,8 GB no MongoDB, que guarda 41 GB lógicos e usa compressão e índices de 4,0 GB. O Parquet é o formato mais compacto, enquanto os bancos pagam por índices e por linhas completas.
 
-![Figura 14 - Tamanho em disco por formato](../figures/p2_perf_03_disk_size_by_format.png)
+![Figura 14 - Tamanho em disco por formato](../figures/performance/p2_perf_03_disk_size_by_format.png)
 
 Figura 14 - Tamanho em disco por formato
 
 No E6 (Figura 15), com a mesma leitura de 4 colunas das multas e a mesma agregação sobre o mesmo Parquet, o polars levou 1,3 s e o PySpark 19,1 s (44 s no spark-submit completo), e o pandas falhou por falta de memória nas 6 repetições, interrompido pelo vigia de 8 GB depois de 10 a 21 s. Esse é o ponto em que o Spark se justifica: o pandas não processa a Silver completa das multas em 8 GB, embora o polars processe, por ser lazy e ler só as colunas necessárias.
 
-![Figura 15 - Leitura e agregação das multas: pandas, polars e PySpark](../figures/p2_perf_06_pandas_polars_pyspark.png)
+![Figura 15 - Leitura e agregação das multas: pandas, polars e PySpark](../figures/performance/p2_perf_06_pandas_polars_pyspark.png)
 
 Figura 15 - Leitura e agregação das multas: pandas, polars e PySpark
 
 Nas cargas (Figura 16), o PostgreSQL gastou 161,5 s de COPY mais 246 s de pós-carga, e o MongoDB 679 s de parede para os documentos (3 processos) mais 901 s de índices, ou seja, 6,8 min contra 26,3 min no total, cerca de 3,9 vezes o tempo do PostgreSQL. Todos os tempos de carga são de relógio por fase, e a soma por arquivo do MongoDB (33,9 min) é tempo de processo somado em 3 workers, não duração.
 
-![Figura 16 - Tempo de carga no PostgreSQL e no MongoDB](../figures/p2_perf_07_load_time.png)
+![Figura 16 - Tempo de carga no PostgreSQL e no MongoDB](../figures/performance/p2_perf_07_load_time.png)
 
 Figura 16 - Tempo de carga no PostgreSQL e no MongoDB
 

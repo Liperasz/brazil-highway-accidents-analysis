@@ -6,6 +6,10 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / 'data'
 BRONZE_DIR = DATA_DIR / 'bronze'
 REPORTS_DIR = ROOT_DIR / 'reports'
+# subpastas de reports/ (logs de qualidade, figuras por tipo, métricas dos jobs Spark)
+DATA_QUALITY_DIR = REPORTS_DIR / 'data_quality'
+FIGURES_DIR = REPORTS_DIR / 'figures'
+SPARK_RUNS_DIR = REPORTS_DIR / 'spark_runs'
 
 PRF_DIR = BRONZE_DIR / 'prf'
 PRF_RAW_DIR = PRF_DIR / 'raw'
@@ -14,7 +18,7 @@ PRF_MANIFEST_PATH = PRF_DIR / '_manifest.json'
 
 IBGE_DIR = BRONZE_DIR / 'ibge'
 
-METADATA_PATH = REPORTS_DIR / 'collection_metadata.csv'
+METADATA_PATH = DATA_QUALITY_DIR / 'collection_metadata.csv'
 
 # fonte PRF
 PRF_PAGE_URL = 'https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf'

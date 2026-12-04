@@ -2,59 +2,39 @@
 
 Projeto de Big Data (Etapa 1) que percorre o ciclo inicial de dados com os acidentes registrados pela PRF nas rodovias federais: coleta, análise exploratória, limpeza e visualização. A base cobre todas as UFs de 2007 a 2025 (7,4 milhões de linhas), com foco das análises no Paraná, e é integrada com a população e a tabela de municípios do IBGE.
 
-A Parte 2 leva a mesma base, ampliada com as multas da PRF (99,7 milhões de linhas brutas), para um ambiente de Big Data (HDFS, Spark, PostgreSQL, MongoDB e painel Streamlit); veja a seção "Parte 2" abaixo. As cinco etapas da Parte 1 estão prontas: a proposta, a coleta (base bruta em Parquet, metadados e dicionário de dados), a análise exploratória, que termina com a lista priorizada de problemas de qualidade, a limpeza, que gera a base tratada e o log de decisões, e as visualizações com o relatório final (`reports/final_report.pdf`).
+A Parte 2 leva a mesma base, ampliada com as multas da PRF (99,7 milhões de linhas brutas), para um ambiente de Big Data (HDFS, Spark, PostgreSQL, MongoDB e painel Streamlit); veja a seção "Parte 2" abaixo. As cinco etapas da Parte 1 estão prontas: a proposta, a coleta (base bruta em Parquet, metadados e dicionário de dados), a análise exploratória, que termina com a lista priorizada de problemas de qualidade, a limpeza, que gera a base tratada e o log de decisões, e as visualizações com o relatório final (`reports/part1/final_report.pdf`).
 
 ## Estrutura
 
+Para a apresentação basta abrir `reports/part2/slides_part2.pptx` e o painel (seção "Painel" da Parte 2). O que cada pasta guarda:
+
 ```
-data/
-  bronze/          dados brutos em parquet (recriados pelos scripts, não vão pro repositório)
-  silver/          base tratada: people (1 linha por pessoa), accidents (1 linha por acidente),
-                   accident_causes (causas e tipos do 2017+) e population (2023 interpolado)
-  gold/            taxas por 100 mil hab. por UF e por município e ano
-notebooks/
-  01_collection.ipynb   volume coletado e comparação CSV x Parquet
-  02_eda.ipynb          análise exploratória e diagnóstico de qualidade
-  03_cleaning.ipynb     roda a limpeza, mostra o log e confere a silver
-  04_visualizations.ipynb   visualizações finais (salvas em reports/figures)
-src/
-  config.py             caminhos, anos e ids das fontes
-  utils.py              retry, hash e metadados
-  load.py               leitura da bronze (lazy) e visão por pessoa
-  plot_style.py         paleta e estilo dos gráficos
-  collect_prf.py        coleta dos acidentes da PRF
-  collect_ibge.py       coleta da população, dos municípios e das malhas do IBGE
-  mappings.py           harmonização das categorias e correção de municípios
-  cleaning.py           etapas de limpeza (uma função por decisão do log)
-  build_silver.py       gera a silver e a gold a partir da bronze
-tests/                  testes das regras de limpeza (pytest)
-reports/
-  final_report.pdf          relatório final (contexto, fonte, qualidade, resultados, limitações)
-  proposal.pdf              ficha da proposta (tema, fontes, recorte, perguntas, volume)
-  data_dictionary.pdf       dicionário de dados em português
-  collection_metadata.csv   metadados da coleta (gerado pelos scripts)
-  quality_issues.csv        lista priorizada de problemas de qualidade (gerada pela EDA)
-  cleaning_log.csv          log de limpeza: problema, decisão, justificativa e linhas afetadas
-  cleaning_before_after_*.csv   ausentes e categorias antes e depois da limpeza
-  figures/                  figuras geradas pelo notebook 04
-  markdown/                 versão em markdown dos PDFs, com o mesmo texto
-  source/                   json de cada relatório e os scripts que geram o PDF e o markdown
-docs/                   enunciados das duas partes, spec e plano da Parte 2
-docker/                 imagens (Hadoop + Spark, app Streamlit, unar) e scripts de inicialização dos bancos
-docker-compose.yml      perfis cluster, serving e app
-hdfs/                   ingest_bronze.py (CSV originais -> HDFS) e fsck_report.txt
-spark/                  jobs PySpark: silver de acidentes e de multas, gold, consultas (queries.sql), export da gold
-warehouse/              diagram.md, gold_dictionary.md, draw_diagram.py e sizes.csv (resultados das consultas ficam ignorados pelo git)
-supabase/               schema.sql, consultas.sql, load_postgres.py e EXPLAIN (PostgreSQL local no lugar do Supabase)
-mongodb/                modelo (model.md), pipelines.py, load_mongo.py e explain (MongoDB local no lugar do Atlas)
-app/                    painel Streamlit (3 páginas, fonte PostgreSQL ou MongoDB)
-benchmarks/             run_benchmarks.py, compare_results.py, resultados.csv e hardware.md
-reports/
-  integrated_report.pdf     relatório integrado das Partes 1 e 2
-  decisions_part2.md        as 88 decisões da Parte 2
-  cleaning_log_spark.csv    log de limpeza do Spark (acidentes e multas)
-  quality_issues_fines.csv  problemas de qualidade das multas
-  figures/p2_*.png          figuras da Parte 2; painel_*.png são capturas do painel
+reports/                    tudo o que é entregue ou lido por alguém
+  part1/                    proposta, dicionário de dados e relatório final da Parte 1 (PDF)
+  part2/                    relatório integrado (PDF), slides (pptx e PDF) e decisions_part2.md (as 89 decisões)
+  figures/
+    part1/                  figuras da Parte 1 (notebook 04)
+    part2/                  figuras analíticas da Parte 2, diagrama do modelo e o gráfico interativo (notebook 10)
+    performance/            gráficos dos testes de desempenho (notebook 10)
+    dashboard/              capturas de tela do painel
+  data_quality/             metadados da coleta, problemas de qualidade, logs de limpeza e validação da silver no Spark
+  spark_runs/               métricas dos jobs Spark (tempo, stages, linhas por ano)
+  markdown/                 os relatórios em markdown, com o mesmo texto dos PDFs
+  source/                   json de cada relatório e os scripts que geram PDF e markdown
+app/                        painel Streamlit (3 páginas, fonte PostgreSQL ou MongoDB)
+notebooks/                  01-04 Parte 1 (coleta, EDA, limpeza, visualizações);
+                            05-10 Parte 2 (HDFS, EDA das multas, silver Spark, gold, bancos e benchmarks, visualizações)
+src/                        código da Parte 1 (coleta, limpeza, silver/gold em polars) e config.py com os caminhos
+spark/                      jobs PySpark: silver de acidentes e de multas, gold, consultas (queries.sql), export da gold
+hdfs/                       ingest_bronze.py (CSV originais -> HDFS) e fsck_report.txt
+warehouse/                  diagrama e dicionário da gold, draw_diagram.py e sizes.csv
+supabase/                   PostgreSQL local (no lugar do Supabase): schema, consultas, carga e EXPLAIN
+mongodb/                    MongoDB local (no lugar do Atlas): modelo, pipelines, carga e explain
+benchmarks/                 run_benchmarks.py, compare_results.py, resultados.csv e hardware.md
+docker/, docker-compose.yml imagens e perfis cluster, serving e app
+tests/                      testes (pytest)
+docs/                       enunciados das duas partes, spec e plano da Parte 2
+data/                       bronze, silver e gold (recriados pelos scripts, não vão pro repositório)
 ```
 
 ## Como reproduzir
@@ -107,8 +87,8 @@ Ou abrir no Jupyter/VS Code/PyCharm selecionando o kernel `big-data`.
 5. Regerar os relatórios (precisa do LibreOffice, usado para converter o docx em PDF), a partir da raiz do projeto:
 
 ```bash
-python reports/source/gerar_relatorio.py reports/source/final_report.json reports/final_report.docx --pdf
-python reports/source/verificar_relatorio.py reports/final_report.pdf
+python reports/source/gerar_relatorio.py reports/source/final_report.json reports/part1/final_report.docx --pdf
+python reports/source/verificar_relatorio.py reports/part1/final_report.pdf
 python reports/source/to_md.py reports/source/final_report.json reports/markdown/final_report.md
 ```
 
@@ -116,7 +96,7 @@ O mesmo vale para `proposal.json` e `data_dictionary.json`. O arquivo .docx inte
 
 ## Parte 2
 
-Mesma base em ambiente de Big Data, com a Parte 1 ampliada pelas multas da PRF (2007 a 2025, 92,2 milhões de linhas, de modo que a base chega a 99,7 milhões de linhas brutas). O fluxo é: fontes oficiais, `collect_prf.py`, HDFS Bronze (CSV originais), jobs Spark no YARN (Silver e Gold), carga completa no PostgreSQL e no MongoDB e painel Streamlit. A Gold é uma constelação com duas fatos (`fato_acidente_pessoa` e `fato_infracao`) e sete dimensões. Tudo roda local em Docker: PostgreSQL no lugar do Supabase, MongoDB no lugar do Atlas e Streamlit sem publicação (o relatório explica a substituição). O relatório integrado está em `reports/integrated_report.pdf` e as decisões em `reports/decisions_part2.md`.
+Mesma base em ambiente de Big Data, com a Parte 1 ampliada pelas multas da PRF (2007 a 2025, 92,2 milhões de linhas, de modo que a base chega a 99,7 milhões de linhas brutas). O fluxo é: fontes oficiais, `collect_prf.py`, HDFS Bronze (CSV originais), jobs Spark no YARN (Silver e Gold), carga completa no PostgreSQL e no MongoDB e painel Streamlit. A Gold é uma constelação com duas fatos (`fato_acidente_pessoa` e `fato_infracao`) e sete dimensões. Tudo roda local em Docker: PostgreSQL no lugar do Supabase, MongoDB no lugar do Atlas e Streamlit sem publicação (o relatório explica a substituição). O relatório integrado está em `reports/part2/integrated_report.pdf` e as decisões em `reports/part2/decisions_part2.md`.
 
 ### Requisitos
 
@@ -165,7 +145,7 @@ $SUBMIT spark/run_queries.py                                                    
 $SUBMIT spark/export_gold.py                                                       # gold em data/gold/part2 (Parquet zstd)
 ```
 
-Os jobs escrevem `reports/cleaning_log_spark.csv`, `reports/spark_*_job.json` e `reports/spark_*_stages.csv`. Rode o `silver_fines.py` depois do `silver_accidents.py`, porque cada um preserva só as linhas do log do outro job.
+Os jobs escrevem `reports/data_quality/cleaning_log_spark.csv`, `reports/spark_runs/spark_*_job.json` e `reports/spark_runs/spark_*_stages.csv`. Rode o `silver_fines.py` depois do `silver_accidents.py`, porque cada um preserva só as linhas do log do outro job.
 
 4. Desligar o cluster e subir os bancos, carregando a Gold por inteiro:
 
@@ -207,8 +187,8 @@ jupyter nbconvert --to notebook --execute --inplace 06_eda_fines.ipynb   # idem 
 ```bash
 pytest                 # testes sem banco
 pytest -m db           # com o perfil serving no ar
-python reports/source/gerar_relatorio.py reports/source/integrated_report.json reports/integrated_report.docx --pdf
-python reports/source/verificar_relatorio.py reports/integrated_report.pdf
+python reports/source/gerar_relatorio.py reports/source/integrated_report.json reports/part2/integrated_report.docx --pdf
+python reports/source/verificar_relatorio.py reports/part2/integrated_report.pdf
 python reports/source/to_md.py reports/source/integrated_report.json reports/markdown/integrated_report.md
 ```
 

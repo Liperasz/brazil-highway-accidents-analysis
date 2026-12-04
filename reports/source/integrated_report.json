@@ -71,7 +71,7 @@
   },
   {
    "t": "p",
-   "texto": "O fluxo é: fonte oficial, script de ingestão, HDFS Bronze, job Spark de limpeza, HDFS Silver, job Spark de modelagem, Gold, carga nos bancos e painel. Quatro pontos diferem do previsto no enunciado, todos decididos no início da execução e registrados no arquivo reports/decisions_part2.md, que reúne as 88 decisões da Parte 2."
+   "texto": "O fluxo é: fonte oficial, script de ingestão, HDFS Bronze, job Spark de limpeza, HDFS Silver, job Spark de modelagem, Gold, carga nos bancos e painel. Quatro pontos diferem do previsto no enunciado, todos decididos no início da execução e registrados no arquivo reports/part2/decisions_part2.md, que reúne as 89 decisões da Parte 2."
   },
   {
    "t": "tabela",
@@ -211,7 +211,7 @@
   },
   {
    "t": "p",
-   "texto": "As multas exigiram decisões novas, registradas em reports/cleaning_log_spark.csv e em reports/quality_issues_fines.csv (13 problemas). A Tabela 3 resume as principais."
+   "texto": "As multas exigiram decisões novas, registradas em reports/data_quality/cleaning_log_spark.csv e em reports/data_quality/quality_issues_fines.csv (13 problemas). A Tabela 3 resume as principais."
   },
   {
    "t": "tabela",
@@ -291,7 +291,7 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_diagrama_estrela.png",
+   "caminho": "reports/figures/part2/p2_diagrama_estrela.png",
    "largura_cm": 13,
    "legenda": "Figura 1 - Constelação de fatos do gold, com as dimensões compartilhadas e exclusivas"
   },
@@ -520,7 +520,7 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_01_uf_death_rate_2025.png",
+   "caminho": "reports/figures/part2/p2_01_uf_death_rate_2025.png",
    "largura_cm": 10.5,
    "legenda": "Figura 2 - Taxa de mortes por 100 mil habitantes por UF em 2025"
   },
@@ -530,13 +530,13 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_02_deaths_fines_series.png",
+   "caminho": "reports/figures/part2/p2_02_deaths_fines_series.png",
    "largura_cm": 11.5,
    "legenda": "Figura 3 - Mortes e multas por ano no Brasil (2007 a 2025)"
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_03_fines_by_group.png",
+   "caminho": "reports/figures/part2/p2_03_fines_by_group.png",
    "largura_cm": 11,
    "legenda": "Figura 4 - Multas por grupo de infração e ano"
   },
@@ -546,23 +546,23 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_04_enforcement_quartile_deaths.png",
+   "caminho": "reports/figures/part2/p2_04_enforcement_quartile_deaths.png",
    "largura_cm": 11,
    "legenda": "Figura 5 - Mortes por trecho-ano por quartil de fiscalização"
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_07_speed_fines_vs_deaths_uf.png",
+   "caminho": "reports/figures/part2/p2_07_speed_fines_vs_deaths_uf.png",
    "largura_cm": 11,
    "legenda": "Figura 6 - Multas de velocidade por habitante e taxa de mortes por UF"
   },
   {
    "t": "p",
-   "texto": "No Paraná, Contenda lidera a taxa municipal de 2025 (60,0 por 100 mil habitantes), e as cinco maiores taxas são de municípios de 11 a 20 mil habitantes, o que mostra a instabilidade de taxas em cidades pequenas (Figura 7). Há ainda um gráfico interativo (reports/figures/p2_interativo_monthly_uf.html), com seletor de UF, para mortes e multas mensais."
+   "texto": "No Paraná, Contenda lidera a taxa municipal de 2025 (60,0 por 100 mil habitantes), e as cinco maiores taxas são de municípios de 11 a 20 mil habitantes, o que mostra a instabilidade de taxas em cidades pequenas (Figura 7). Há ainda um gráfico interativo (reports/figures/part2/p2_interativo_monthly_uf.html), com seletor de UF, para mortes e multas mensais."
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_05_pr_municipal_death_rate_2025.png",
+   "caminho": "reports/figures/part2/p2_05_pr_municipal_death_rate_2025.png",
    "largura_cm": 10.5,
    "legenda": "Figura 7 - Taxa de mortes dos municípios do Paraná em 2025"
   },
@@ -576,13 +576,13 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/painel_visao_geral_postgresql.png",
+   "caminho": "reports/figures/dashboard/painel_visao_geral_postgresql.png",
    "largura_cm": 11,
    "legenda": "Figura 8 - Painel Streamlit, visão geral com a fonte PostgreSQL"
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/painel_analises_mongodb.png",
+   "caminho": "reports/figures/dashboard/painel_analises_mongodb.png",
    "largura_cm": 11,
    "legenda": "Figura 9 - Painel Streamlit, análises com a fonte MongoDB"
   },
@@ -663,7 +663,7 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_perf_01_polars_vs_pyspark.png",
+   "caminho": "reports/figures/performance/p2_perf_01_polars_vs_pyspark.png",
    "largura_cm": 10.5,
    "legenda": "Figura 10 - Tempo da limpeza dos acidentes: polars x PySpark por fração dos dados"
   },
@@ -673,7 +673,7 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_perf_02_speedup_executors.png",
+   "caminho": "reports/figures/performance/p2_perf_02_speedup_executors.png",
    "largura_cm": 9.5,
    "legenda": "Figura 11 - Tempo e speedup por número de executores"
   },
@@ -683,7 +683,7 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_perf_04_silver_vs_gold.png",
+   "caminho": "reports/figures/performance/p2_perf_04_silver_vs_gold.png",
    "largura_cm": 10.5,
    "legenda": "Figura 12 - Consultas no Spark SQL, Silver x Gold"
   },
@@ -747,7 +747,7 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_perf_05_engines_per_query.png",
+   "caminho": "reports/figures/performance/p2_perf_05_engines_per_query.png",
    "largura_cm": 12,
    "legenda": "Figura 13 - Tempo das 10 consultas: Spark SQL, PostgreSQL e MongoDB"
   },
@@ -757,7 +757,7 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_perf_03_disk_size_by_format.png",
+   "caminho": "reports/figures/performance/p2_perf_03_disk_size_by_format.png",
    "largura_cm": 11.5,
    "legenda": "Figura 14 - Tamanho em disco por formato"
   },
@@ -767,7 +767,7 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_perf_06_pandas_polars_pyspark.png",
+   "caminho": "reports/figures/performance/p2_perf_06_pandas_polars_pyspark.png",
    "largura_cm": 10,
    "legenda": "Figura 15 - Leitura e agregação das multas: pandas, polars e PySpark"
   },
@@ -777,7 +777,7 @@
   },
   {
    "t": "imagem",
-   "caminho": "reports/figures/p2_perf_07_load_time.png",
+   "caminho": "reports/figures/performance/p2_perf_07_load_time.png",
    "largura_cm": 10.5,
    "legenda": "Figura 16 - Tempo de carga no PostgreSQL e no MongoDB"
   },
