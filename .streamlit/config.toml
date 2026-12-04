@@ -1,0 +1,57 @@
+# tema escuro "sala de controle" do painel (Observatório das BRs); cores definidas em .superdesign/design-system.md
+[server]
+# fontes servidas localmente (app/static/fonts), sem depender da internet na apresentação
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "dark"
+primaryColor = "#f5a524"
+backgroundColor = "#0b0f14"
+secondaryBackgroundColor = "#121923"
+textColor = "#e6edf3"
+borderColor = "#1f2a37"
+font = "Inter, sans-serif"
+codeFont = "JetBrains Mono, monospace"
+baseRadius = "0.6rem"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#0f141b"
+secondaryBackgroundColor = "#121923"
+borderColor = "#1f2a37"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-400.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-500.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-600.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-700.woff2"
+weight = 700
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/fonts/JetBrainsMono-400.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/fonts/JetBrainsMono-700.woff2"
+weight = 700
