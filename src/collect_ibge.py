@@ -5,7 +5,7 @@ from datetime import datetime
 import polars as pl
 import requests
 
-from config import IBGE_DIR, IBGE_LOCALITIES_URL, IBGE_MESH_URLS, SIDRA_URL, YEARS
+from config import IBGE_DIR, IBGE_LOCALITIES_URL, IBGE_MESH_MUNICIPIOS_BR, IBGE_MESH_URLS, SIDRA_URL, YEARS
 from utils import update_metadata, with_retry
 
 
@@ -152,13 +152,67 @@ def collect_meshes(force):
     return results
 
 
+# centroide (média ponderada pela área, anéis externos menos buracos) de um Polygon/MultiPolygon, em graus
+def centroid(geometry):
+
+    polygons = [geometry['coordinates']] if geometry['type'] == 'Polygon' else geometry['coordinates']
+    area_total = cx = cy = 0.0
+    for rings in polygons:
+        for i, ring in enumerate(rings):
+            sign = 1 if i == 0 else -1
+            a = x = y = 0.0
+            for (x0, y0), (x1, y1) in zip(ring, ring[1:]):
+                cross = x0 * y1 - x1 * y0
+                a += cross
+                x += (x0 + x1) * cross
+                y += (y0 + y1) * cross
+            if a == 0:
+                continue
+            area_total += sign * a / 2
+            cx += sign * x / 6
+            cy += sign * y / 6
+
+    return cx / area_total, cy / area_total
+
+
+# malha nacional por município e centroides (codigo_ibge, lat, lon) pro mapa de pontos do painel
+def collect_centroids(force):
+
+    mesh_path = IBGE_DIR / 'geo' / 'municipios_br.geojson'
+    centroids_path = IBGE_DIR / 'geo' / 'municipios_centroides.csv'
+    if mesh_path.exists() and centroids_path.exists() and not force:
+        print("Centroides dos municípios já calculados, pulando")
+        return None
+
+    if mesh_path.exists() and not force:
+        data = json.loads(mesh_path.read_text())
+    else:
+        data = with_retry(get_geojson, IBGE_MESH_MUNICIPIOS_BR, description='malha nacional de municípios')
+        mesh_path.parent.mkdir(parents=True, exist_ok=True)
+        mesh_path.write_text(json.dumps(data))
+
+    rows = []
+    for feature in data['features']:
+        lon, lat = centroid(feature['geometry'])
+        rows.append({'codigo_ibge': feature['properties']['codarea'], 'lat': round(lat, 5), 'lon': round(lon, 5)})
+
+    df = pl.DataFrame(rows).sort('codigo_ibge')
+    df.write_csv(centroids_path)
+    print(f"Centroides: {df.height} municípios")
+
+    return mesh_path, pl.DataFrame([feature['properties'] for feature in data['features']]), IBGE_MESH_MUNICIPIOS_BR
+
+
 def main():
 
     parser = argparse.ArgumentParser(description='Coleta de população e municípios do IBGE.')
     parser.add_argument('--force', action='store_true', help='baixa de novo mesmo que já exista')
+    parser.add_argument('--centroides', action='store_true', help='baixa a malha nacional por município e calcula os centroides (painel)')
     args = parser.parse_args()
 
     results = [collect_population(args.force), collect_municipalities(args.force)] + collect_meshes(args.force)
+    if args.centroides:
+        results.append(collect_centroids(args.force))
 
     # só atualiza os metadados quando algo foi baixado nesta execução
     if all(result is None for result in results):

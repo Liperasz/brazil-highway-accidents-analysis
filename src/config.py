@@ -101,6 +101,9 @@ IBGE_MESH_URLS = {
     'municipios_pr': 'https://servicodados.ibge.gov.br/api/v3/malhas/estados/41?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima'
 }
 
+# malha nacional por município (qualidade mínima), usada só para calcular os centroides do painel
+IBGE_MESH_MUNICIPIOS_BR = 'https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima'
+
 # tentativas de download antes de desistir
 MAX_RETRIES = 5
 
