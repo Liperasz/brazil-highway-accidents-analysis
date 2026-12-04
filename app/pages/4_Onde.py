@@ -33,11 +33,28 @@ def geojson(nome):
     return json.loads((GEO / nome).read_text(encoding='utf-8'))
 
 
+def enquadrar(lats, lons, largura=1000, altura=520):
+    """Centro e zoom (Web Mercator, 512 px por nível) para caber os pontos na área do mapa, com folga."""
+    lat0, lat1, lon0, lon1 = min(lats), max(lats), min(lons), max(lons)
+    span_lon = max(lon1 - lon0, 0.5) * 1.12
+    y = lambda la: np.log(np.tan(np.pi / 4 + np.radians(la) / 2))
+    span_lat = max(np.degrees(y(lat1) - y(lat0)), 0.5) * 1.12
+    zoom = min(np.log2(360 * largura / (512 * span_lon)), np.log2(360 * altura / (512 * span_lat)))
+    return dict(lat=(lat0 + lat1) / 2, lon=(lon0 + lon1) / 2), float(np.clip(zoom, 2.5, 8))
+
+
+def pontos(geo, cods):
+    """Todos os vértices (lon, lat) das UFs com os códigos pedidos."""
+    def achatar(c):
+        return [c] if isinstance(c[0], (int, float)) else [p for x in c for p in achatar(x)]
+    return [p for ft in geo['features'] if ft['properties']['codarea'] in cods for p in achatar(ft['geometry']['coordinates'])]
+
+
 def escala(cores):
     return [[i / (len(cores) - 1), c] for i, c in enumerate(cores)]
 
 
-def mapa_uf(df, col, unidade, cores):
+def mapa_uf(df, col, unidade, cores, centro, zoom):
     """Coropleto das UFs sem tiles (fundo escuro); o Paraná ganha contorno aqua."""
     geo = geojson('uf.geojson')
     fig = go.Figure(go.Choroplethmap(geojson=geo, locations=df.cod, z=df[col], featureidkey='properties.codarea', colorscale=escala(cores), text=df.uf,
@@ -45,7 +62,7 @@ def mapa_uf(df, col, unidade, cores):
                                      colorbar=dict(thickness=10, len=0.6, outlinewidth=0, x=0.01, xanchor='left', y=0.25, tickfont=dict(size=10, color=th.TEXTO_2, family=th.MONO))))
     fig.add_trace(go.Choroplethmap(geojson=geo, locations=['41'], z=[0], featureidkey='properties.codarea', colorscale=[[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']],
                                    showscale=False, marker=dict(line=dict(color=th.PARANA, width=2.5)), hoverinfo='skip'))
-    fig.update_layout(map=dict(style=FUNDO, center=dict(lat=-14.5, lon=-52), zoom=3.15), margin=dict(l=0, r=0, t=0, b=0))
+    fig.update_layout(map=dict(style=FUNDO, center=centro, zoom=zoom), margin=dict(l=0, r=0, t=0, b=0))
     return fig
 
 
@@ -67,7 +84,9 @@ with c1:
             with b:
                 metrica = ui.seletor(list(METRICAS), 'onde_metrica')
             col, unidade, cores, fmt = METRICAS[metrica]
-            ui.grafico(mapa_uf(uf, col, unidade, cores), 520)
+            pts = pontos(geojson('uf.geojson'), set(uf.cod))
+            centro, zoom = enquadrar([p[1] for p in pts], [p[0] for p in pts], 760, 470)
+            ui.grafico(mapa_uf(uf, col, unidade, cores, centro, zoom), 520)
             ui.rodape(fonte, t_uf, 'média anual no período; contorno aqua = Paraná')
         else:
             rk, t_rk = ui.consulta(fonte, 'ranking_uf_ano', f)
@@ -134,12 +153,13 @@ with ui.card('Mortos por município', 'altura = mortos; cor = mortes por 100 mil
         d['mortos_txt'] = d.mortos.map(th.fmt_int)
         d = d[['municipio', 'uf', 'mortos', 'mortos_txt', 'taxa_txt', 'lat', 'lon', 'cor']]
         br = area == 'Brasil'
-        escala_alt = 1200 if br else 180
-        colunas = pdk.Layer('ColumnLayer', d, get_position='[lon, lat]', get_elevation='mortos', elevation_scale=escala_alt,
-                            radius=20000 if br else 6000, get_fill_color='cor', pickable=True, auto_highlight=True, extruded=True, disk_resolution=8)
+        centro, zoom = enquadrar(d.lat.tolist(), d.lon.tolist())
+        mpp = 40075016 * np.cos(np.radians(centro['lat'])) / (512 * 2 ** zoom)  # metros por pixel nesse zoom
+        colunas = pdk.Layer('ColumnLayer', d, get_position='[lon, lat]', get_elevation='mortos', elevation_scale=0.22 * 470 * mpp / d.mortos.max(),
+                            radius=float(np.clip(4 * mpp, 1500, 24000)), get_fill_color='cor', pickable=True, auto_highlight=True, extruded=True, disk_resolution=8)
         uf_geo = geojson('uf.geojson')
         contorno = pdk.Layer('GeoJsonLayer', uf_geo, stroked=True, filled=False, get_line_color=[120, 136, 155, 160], get_line_width=1, line_width_min_pixels=1)
-        vista = pdk.ViewState(latitude=-14.5 if br else -24.6, longitude=-52 if br else -51.5, zoom=3.45 if br else 6.1, pitch=55, bearing=-10 if br else 0)
+        vista = pdk.ViewState(latitude=centro['lat'], longitude=centro['lon'], zoom=zoom, pitch=55, bearing=-10 if br else 0)
         deck = pdk.Deck(layers=[contorno, colunas], initial_view_state=vista, map_style=FUNDO_URI,
                         tooltip={'html': '<b>{municipio} ({uf})</b><br/>Mortos: {mortos_txt}<br/>Por 100 mil hab.: {taxa_txt}',
                                  'style': {'backgroundColor': th.BG, 'color': th.TEXTO, 'fontFamily': 'JetBrains Mono, monospace', 'fontSize': '12px',
