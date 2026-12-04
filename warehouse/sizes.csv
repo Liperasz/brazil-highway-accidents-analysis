@@ -39,3 +39,19 @@ formatos,gold no HDFS (1 réplica),706.2
 formatos,gold local (export para as cargas),580.4
 formatos,banco prf (tabelas + índices + views materializadas),8198.0
 formatos,banco dw_acidentes_prf (dados em disco + índices),11765.1
+postgres,dw.mv_acid_hora,48.8
+postgres,dw.mv_acid_mes_tipo,42.4
+postgres,dw.mv_acid_perfil,17.6
+postgres,dw.mv_acid_veiculo,3.8
+postgres,dw.mv_acid_municipio,21.1
+postgres,dw.mv_multas_uf_ano_hora,2.8
+postgres,dw.mv_multas_uf_ano_enquadramento,18.5
+postgres,dw.mv_multas_excesso,0.6
+mongodb,agg_acid_hora (disco + índices),21
+mongodb,agg_acid_mes_tipo (disco + índices),18.7
+mongodb,agg_acid_perfil (disco + índices),8.9
+mongodb,agg_acid_veiculo (disco + índices),1.9
+mongodb,agg_acid_municipio (disco + índices),11.5
+mongodb,agg_multas_uf_ano_hora (disco + índices),1.7
+mongodb,agg_multas_uf_ano_enquadramento (disco + índices),11.4
+mongodb,agg_multas_excesso (disco + índices),0.3

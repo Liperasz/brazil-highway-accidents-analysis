@@ -60,24 +60,29 @@ AGREGADOS = {
     'agg_acid_municipio': ('acidentes_pessoas', (lambda ch: acidentes(ch, {'mortos': MORTOS}, True, {**BASE, 'local.codigo_ibge': {'$exists': True}})
                                                  + [projetar(ch, ['acidentes', 'mortos']), {'$out': 'agg_acid_municipio'}])(
         {'codigo_ibge': '$local.codigo_ibge', 'uf': UF, 'ano': ANO, 'causa_grupo': CAUSA})),
+    # as multas são lidas em varredura natural (hint $natural) e os filtros ficam depois do $group: com $match o planejador escolhia um índice
+    # e buscava os 92 milhões de documentos ao acaso (mais de 35 min); a varredura leva poucos minutos
     'agg_multas_uf_ano_hora': ('infracoes', [
-        {'$match': {'local.uf': {'$exists': True}, 'hora': {'$exists': True}}},
         {'$group': {'_id': {'uf': UF, 'ano': ANO, 'hora': '$hora', 'infracao_grupo': nd('infracao.grupo')}, 'multas': {'$sum': '$medidas.qtd'}}},
+        {'$match': {'_id.uf': {'$ne': None}, '_id.hora': {'$ne': None}}},
         projetar(['uf', 'ano', 'hora', 'infracao_grupo'], ['multas']), {'$out': 'agg_multas_uf_ano_hora'}]),
     # a descrição vem de dim_infracao (referenciada por infracao.sk) e entra na chave do agregado, como no PostgreSQL
     'agg_multas_uf_ano_enquadramento': ('infracoes', [
-        {'$match': {'local.uf': {'$exists': True}, 'infracao.enquadramento': {'$exists': True}}},
         {'$group': {'_id': {'uf': UF, 'ano': ANO, 'sk': '$infracao.sk', 'enquadramento': '$infracao.enquadramento',
                             'infracao_grupo': nd('infracao.grupo')}, 'multas': {'$sum': '$medidas.qtd'}}},
+        {'$match': {'_id.uf': {'$ne': None}, '_id.enquadramento': {'$ne': None}}},
         {'$lookup': {'from': 'dim_infracao', 'localField': '_id.sk', 'foreignField': '_id', 'as': 'd'}},
         {'$group': {'_id': {'uf': '$_id.uf', 'ano': '$_id.ano', 'enquadramento': '$_id.enquadramento', 'infracao_grupo': '$_id.infracao_grupo',
                             'descricao': {'$first': '$d.descricao'}}, 'multas': {'$sum': '$multas'}}},
         projetar(['uf', 'ano', 'enquadramento', 'infracao_grupo', 'descricao'], ['multas']), {'$out': 'agg_multas_uf_ano_enquadramento'}]),
     # faixas de 5 km/h de excesso verificado (0 = 0-5 ... 11 = 55-60; 12 = 60+); só velocidade com excesso informado
     'agg_multas_excesso': ('infracoes', [
-        {'$match': {'infracao.grupo': 'Velocidade', 'local.uf': {'$exists': True}, 'medidas.excesso_verificado': {'$gte': 0}}},
-        {'$group': {'_id': {'uf': UF, 'ano': ANO, 'faixa_ordem': {'$toInt': {'$min': [12, {'$floor': {'$divide': ['$medidas.excesso_verificado', 5]}}]}}},
+        {'$group': {'_id': {'uf': UF, 'ano': ANO, 'grupo': '$infracao.grupo',
+                            'faixa_ordem': {'$cond': [{'$gte': ['$medidas.excesso_verificado', 0]},
+                                                      {'$toInt': {'$min': [12, {'$floor': {'$divide': ['$medidas.excesso_verificado', 5]}}]}}, None]}},
                     'multas': {'$sum': '$medidas.qtd'}}},
+        {'$match': {'_id.grupo': 'Velocidade', '_id.uf': {'$ne': None}, '_id.faixa_ordem': {'$ne': None}}},
+        {'$group': {'_id': {'uf': '$_id.uf', 'ano': '$_id.ano', 'faixa_ordem': '$_id.faixa_ordem'}, 'multas': {'$sum': '$multas'}}},
         projetar(['uf', 'ano', 'faixa_ordem'], ['multas']), {'$out': 'agg_multas_excesso'}]),
 }
 
@@ -88,7 +93,7 @@ def main(nomes):
     for nome in nomes or AGREGADOS:
         origem, pipeline = AGREGADOS[nome]
         inicio = time.time()
-        db[origem].aggregate(pipeline, allowDiskUse=True)
+        db[origem].aggregate(pipeline, allowDiskUse=True, hint={'$natural': 1})
         db[nome].create_index([('uf', 1), ('ano', 1)])
         mb = db.command('collStats', nome)['storageSize'] / 1048576
         print(f'{nome}: {db[nome].count_documents({})} documentos, {mb:.1f} MB, {time.time() - inicio:.0f}s', flush=True)

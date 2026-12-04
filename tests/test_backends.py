@@ -4,6 +4,7 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -89,3 +90,57 @@ def test_backends_empty_filters(backends):
         assert be.serie_mensal(f)[0].empty
         assert be.taxa_por_uf(f)[0].empty
         assert be.kpis(f)[0]['acidentes'] == 0
+
+
+# ---- consultas do painel redesenhado: mesmo resultado nos dois bancos ----
+TODOS = Filters(2007, 2025, [], None)
+PR_VEL = Filters(2020, 2025, ['PR'], 'Velocidade')
+# (método, argumentos extras); ano e BR escolhidos com dados nos dois filtros
+METODOS = [('serie_anual', ()), ('pr_vs_brasil', ()), ('tipos_acidente', ()), ('hora_dia', ()), ('mortos_por_dia', (2022,)), ('sazonalidade', ()),
+           ('perfil_horario', ()), ('piramide', ()), ('tipo_envolvido', ()), ('veiculos', ()), ('causa_tipo', ()), ('municipios_mortos', ()),
+           ('ranking_uf_ano', ()), ('brs', ()), ('perfil_br', (277,)), ('trechos_criticos', (10,)), ('dispersao_uf_ano', ()),
+           ('top_enquadramentos', (10,)), ('excesso_velocidade', ()), ('multas_hora', ()), ('taxa_por_uf', ())]
+
+
+def _norm(df):
+    """Arredonda a 4 casas, iguala tipos numéricos e ordena por todas as colunas para comparar os dois bancos."""
+    d = df.copy()
+    for c in d.columns:
+        if pd.api.types.is_numeric_dtype(d[c]) and not pd.api.types.is_bool_dtype(d[c]):
+            d[c] = d[c].astype(float).round(4)
+    return d.sort_values(list(d.columns), na_position='last').reset_index(drop=True)
+
+
+@pytest.mark.db
+@pytest.mark.parametrize('f', [TODOS, PR_VEL], ids=['todos', 'pr_velocidade'])
+@pytest.mark.parametrize('metodo,args', METODOS, ids=[m for m, _ in METODOS])
+def test_backends_same_dashboard_queries(backends, f, metodo, args):
+    pg, mg = backends
+    a, b = getattr(pg, metodo)(f, *args)[0], getattr(mg, metodo)(f, *args)[0]
+    assert list(a.columns) == list(b.columns)
+    assert len(a) > 0, f'{metodo} sem linhas'
+    pd.testing.assert_frame_equal(_norm(a), _norm(b), check_dtype=False)
+
+
+@pytest.mark.db
+def test_backends_dashboard_contracts(backends):
+    pg, _ = backends
+    s = pg.serie_anual(TODOS)[0]
+    assert list(s.columns) == ['ano', 'acidentes', 'pessoas', 'mortos', 'feridos_graves', 'multas', 'populacao', 'taxa_mortos_100k', 'letalidade']
+    assert len(s) == 19 and s.mortos.sum() == 128055 and s.acidentes.sum() == 2195742
+    h = pg.hora_dia(TODOS)[0]
+    assert set(h.dia_ordem) == set(range(1, 8)) and h.hora.between(0, 23).all()
+    r = pg.ranking_uf_ano(TODOS)[0]
+    assert (r.groupby('ano').posicao.min() == 1).all() and r.groupby('ano').posicao.max().eq(27).all()
+    e = pg.excesso_velocidade(TODOS)[0]
+    assert list(e.faixa)[:2] == ['0–5', '5–10'] and e.faixa.iloc[-1] == '60+' and len(e) == 13
+    m = pg.municipios_mortos(TODOS)[0]
+    assert m.lat.notna().mean() > 0.99 and not m.municipio.str.contains(' - ').any()
+
+
+@pytest.mark.db
+def test_backends_dashboard_empty_filters(backends):
+    f = Filters(1990, 1990, ['XX'], None)
+    for be in backends:
+        for metodo, args in METODOS:
+            assert getattr(be, metodo)(f, *args)[0].empty, f'{be.nome}.{metodo}'

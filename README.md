@@ -155,6 +155,9 @@ docker compose --profile serving up -d
 python supabase/load_postgres.py        # 2,7 min de COPY (92 milhões de multas) + 4,1 min de índices, FKs e views
 python mongodb/load_mongo.py            # 11 min de documentos (3 processos) + cerca de 15 min de índices
 python mongodb/agg_multas.py            # agregado de multas por UF, grupo e ano para o painel (76 s)
+python supabase/build_dashboard_views.py # views materializadas do painel redesenhado no PostgreSQL (cubos de acidentes e multas)
+python mongodb/agg_painel.py            # coleções agregadas equivalentes no MongoDB (varre os 92 milhões de multas)
+python src/collect_ibge.py --centroides # centroides dos municípios (mapa de pontos do painel; lido de data/bronze/ibge/geo)
 python supabase/run_queries_pg.py       # consultas no PostgreSQL e EXPLAIN ANALYZE em supabase/explain
 python benchmarks/compare_results.py    # confere se Spark, PostgreSQL e MongoDB dão o mesmo resultado (10/10)
 ```
