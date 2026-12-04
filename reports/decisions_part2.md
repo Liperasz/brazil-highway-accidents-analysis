@@ -102,3 +102,13 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 58 | 2026-12-03 | q08: trechos (UF, BR, faixa de 10 km) com qualquer atividade, divididos em quartis (NTILE 4) pelo total de multas; média de mortos por trecho-ano em cada quartil | Pergunta nova fiscalização × acidentes, de forma reproduzível nos três bancos | Execução |
 | 59 | 2026-12-03 | q09 só considera municípios com 10 mil habitantes ou mais | Mesmo corte da Parte 1: taxas de cidades pequenas são instáveis (sem corte, Paula Freitas lidera com 122,7) | Execução |
 | 60 | 2026-12-03 | Exportação da Gold para disco local via área temporária no HDFS + `hadoop fs -get` | Executores não escrevem no disco do driver; permite carregar os bancos com o cluster desligado | Execução |
+
+## Camada de serviço: PostgreSQL
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 61 | 2026-12-03 | Tabelas `agg_*` carregadas prontas da Gold, não recalculadas no banco | População e agregação por acidente não saem das fatos; garante igualdade com o Spark | Execução |
+| 62 | 2026-12-03 | Três views materializadas para o painel (`mv_agg_causa_ano`, `mv_agg_multas_grupo_ano`, `mv_agg_uf_ano`) | Resumos anuais usados nas telas, em vez de copiar os agregados | Execução |
+| 63 | 2026-12-03 | Carga com `COPY` em CSV gerado pelo pyarrow (~600 mil linhas/s), retomável por partição (registro na mesma transação do COPY) | Rápido, distingue nulo de texto vazio, e uma partição pela metade nunca conta como feita | Execução |
+| 64 | 2026-12-03 | Fatos sem índice B-tree em `sk_tempo`/`sk_local`; só BRIN em `ano` e índice em `sk_infracao` | Com os B-tree o planejador escolhia nested loop e a q10 levava mais de 7 min; sem eles, 15 s (seq scan + hash join) | Execução |
+| 65 | 2026-12-03 | Postgres ajustado para carga em lote dentro de 2 GB (parâmetros no compose) | Limite de memória do container | Execução |
