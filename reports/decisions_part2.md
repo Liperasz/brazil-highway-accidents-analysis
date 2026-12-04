@@ -91,3 +91,14 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 52 | 2026-12-03 | `fato_infracao` sem o número do auto (não há dimensão degenerada) | 92 milhões de textos sem uso analítico; a deduplicação já foi feita na Silver | Execução |
 | 53 | 2026-12-03 | Taxas de `agg_uf_mes` = valor do mês / população anual × 100 mil (taxa mensal, não anualizada) | Somando os 12 meses chega-se à taxa anual | Execução |
 | 54 | 2026-12-03 | Catálogo em Derby embutido aceita uma sessão por vez (job ou notebook) | Consequência da decisão nº 9; documentado no job e no notebook | Execução |
+
+## Consultas analíticas
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 55 | 2026-12-03 | Taxas por 100 mil nas consultas = mortos / população × 100 mil (q02 soma os 12 meses de 2025), nunca soma de taxas | Somar taxas mensais distorce o resultado | Execução |
+| 56 | 2026-12-03 | q03 compara "Paraná" com as 5 regiões sem o PR | Evita contar o Paraná duas vezes | Execução |
+| 57 | 2026-12-03 | Letalidade = mortos / pessoas envolvidas × 100; q05 descarta pessoas sem hora | Definição usada na Parte 1 | Execução |
+| 58 | 2026-12-03 | q08: trechos (UF, BR, faixa de 10 km) com qualquer atividade, divididos em quartis (NTILE 4) pelo total de multas; média de mortos por trecho-ano em cada quartil | Pergunta nova fiscalização × acidentes, de forma reproduzível nos três bancos | Execução |
+| 59 | 2026-12-03 | q09 só considera municípios com 10 mil habitantes ou mais | Mesmo corte da Parte 1: taxas de cidades pequenas são instáveis (sem corte, Paula Freitas lidera com 122,7) | Execução |
+| 60 | 2026-12-03 | Exportação da Gold para disco local via área temporária no HDFS + `hadoop fs -get` | Executores não escrevem no disco do driver; permite carregar os bancos com o cluster desligado | Execução |
