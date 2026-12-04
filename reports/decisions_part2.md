@@ -155,3 +155,4 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 86 | 2026-12-04 | E1 mantido como está (Spark lê o CSV do HDFS, polars lê o Parquet local da Bronze da Parte 1); a comparação justa de motor é o E6 | Refazer o E1 com a mesma entrada não cabia no prazo; a diferença de entrada é descrita no relatório | Execução |
 | 87 | 2026-12-04 | `planCacheClear` do Mongo não aplicado; a 1ª repetição (aquecimento) é descartada; cache do sistema operacional não é limpo | O usuário leitor não tem permissão e não se usou o usuário root | Execução |
 | 88 | 2026-12-04 | Tempo do servidor medido depois da medida do cliente (EXPLAIN ANALYZE no PG, explain executionStats no Mongo) | Não distorcer o tempo do cliente | Execução |
+| 89 | 2026-12-04 | Tempos de carga reportados em tempo de relógio (wall time) por fase; a soma por arquivo do MongoDB (3 processos) não é duração | Somar tempos de processos paralelos superestima a duração | Execução |

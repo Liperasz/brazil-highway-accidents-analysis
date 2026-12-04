@@ -25,6 +25,8 @@ else:
             st.plotly_chart(px.bar(g, y='rotulo', x='tempo_s', color='tecnologia', orientation='h', log_x=True, hover_data=['formato', 'execucoes', 'linhas'],
                                    labels={'tempo_s': 'Tempo médio (s, escala log)', 'rotulo': ''}, title=f'Experimento {exp}: tempo médio por item'),
                             width='stretch')
+            if exp == 'L2':
+                st.caption('Atenção: as linhas de carga do MongoDB (acidentes_pessoas e infracoes) somam o tempo dos arquivos em 3 processos paralelos, ou seja, tempo de processo e não duração. O tempo de relógio da carga completa foi de 679 s, mais 901 s de índices.')
             st.dataframe(g.drop(columns='rotulo').round(2), width='stretch', hide_index=True)
 
 st.subheader('Tamanho dos bancos')

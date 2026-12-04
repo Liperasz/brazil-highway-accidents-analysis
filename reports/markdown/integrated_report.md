@@ -170,7 +170,7 @@ A carga (mongodb/load_mongo.py) usa pymongo em lotes de 10 mil documentos e 3 pr
 | Linguagem | SQL | SQL | Pipelines de agregação em Python |
 | Escrita das 10 consultas | Direta | Direta, quase igual ao Spark | q08 sem NTILE e q10 com $unionWith exigem soluções |
 | Tamanho | 706 MB (1 réplica) | 8,2 GB | 11,8 GB (7,8 GB em disco e 4,0 GB de índices) |
-| Tempo de carga | 233 s (geração da Gold) | 161,5 s de COPY e 246 s de pós-carga | 679 s e cerca de 15 min de índices |
+| Tempo de carga | 233 s (geração da Gold) | 161,5 s de COPY e 246 s de pós-carga | 679 s e 901 s (cerca de 15 min) de índices |
 | Limitações | Derby aceita uma sessão por vez; 35 a 53 s por consulta no spark-submit | Índice B-tree prejudicou as junções grandes | Consultas sem filtro varrem a coleção inteira |
 
 Tabela 6 - Comparação entre Spark SQL, PostgreSQL e MongoDB
@@ -294,7 +294,7 @@ No E6 (Figura 15), com a mesma leitura de 4 colunas das multas e a mesma agrega�
 
 Figura 15 - Leitura e agregação das multas: pandas, polars e PySpark
 
-Nas cargas (Figura 16), o PostgreSQL gastou 161,5 s de COPY mais 246 s de pós-carga, e o MongoDB 679 s para os documentos mais cerca de 15 minutos de índices, quase o dobro do tempo total do PostgreSQL.
+Nas cargas (Figura 16), o PostgreSQL gastou 161,5 s de COPY mais 246 s de pós-carga, e o MongoDB 679 s de parede para os documentos (3 processos) mais 901 s de índices, ou seja, 6,8 min contra 26,3 min no total, cerca de 3,9 vezes o tempo do PostgreSQL. Todos os tempos de carga são de relógio por fase, e a soma por arquivo do MongoDB (33,9 min) é tempo de processo somado em 3 workers, não duração.
 
 ![Figura 16 - Tempo de carga no PostgreSQL e no MongoDB](../figures/p2_perf_07_load_time.png)
 

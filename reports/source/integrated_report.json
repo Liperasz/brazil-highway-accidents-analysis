@@ -495,7 +495,7 @@
      "Tempo de carga",
      "233 s (geração da Gold)",
      "161,5 s de COPY e 246 s de pós-carga",
-     "679 s e cerca de 15 min de índices"
+     "679 s e 901 s (cerca de 15 min) de índices"
     ],
     [
      "Limitações",
@@ -773,7 +773,7 @@
   },
   {
    "t": "p",
-   "texto": "Nas cargas (Figura 16), o PostgreSQL gastou 161,5 s de COPY mais 246 s de pós-carga, e o MongoDB 679 s para os documentos mais cerca de 15 minutos de índices, quase o dobro do tempo total do PostgreSQL."
+   "texto": "Nas cargas (Figura 16), o PostgreSQL gastou 161,5 s de COPY mais 246 s de pós-carga, e o MongoDB 679 s de parede para os documentos (3 processos) mais 901 s de índices, ou seja, 6,8 min contra 26,3 min no total, cerca de 3,9 vezes o tempo do PostgreSQL. Todos os tempos de carga são de relógio por fase, e a soma por arquivo do MongoDB (33,9 min) é tempo de processo somado em 3 workers, não duração."
   },
   {
    "t": "imagem",
