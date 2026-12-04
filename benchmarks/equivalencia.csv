@@ -1,0 +1,11 @@
+consulta,spark_igual_postgres,spark_igual_mongo,linhas
+q01_mortos_por_ano,True,True,19
+q02_taxa_mortos_uf_2025,True,True,27
+q03_mortos_pr_regioes_mes,True,True,1368
+q04_letalidade_por_causa_grupo,True,True,13
+q05_letalidade_hora_dia_semana,True,True,168
+q06_top10_trechos_pr_mortos,True,True,10
+q07_multas_por_grupo_ano,True,True,114
+q08_fiscalizacao_quartis_trecho,True,True,4
+q09_top10_municipios_pr_taxa_2025,True,True,10
+q10_multas_velocidade_x_acidentes_uf_mes,True,True,648

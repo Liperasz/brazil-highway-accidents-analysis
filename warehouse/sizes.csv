@@ -31,3 +31,11 @@ mongodb,dim_infracao (armazenado em disco),0
 mongodb,dim_infracao (índices),0
 mongodb,infracoes (armazenado em disco),7152
 mongodb,infracoes (índices),3830
+formatos,"CSV bruto original (acidentes + multas, metadados da coleta)",22349.050000000003
+formatos,"bronze no HDFS (CSV copiado, 1 réplica)",22349.0
+formatos,"bronze local da Parte 1 (só acidentes, texto)",134.0
+formatos,"silver no HDFS (acidentes + multas, snappy, 1 réplica)",2116.6
+formatos,gold no HDFS (1 réplica),706.2
+formatos,gold local (export para as cargas),580.4
+formatos,banco prf (tabelas + índices + views materializadas),8198.0
+formatos,banco dw_acidentes_prf (dados em disco + índices),11765.1
