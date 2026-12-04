@@ -111,3 +111,28 @@ def test_municipality_lookup_uses_fixes():
     embu = df_lookup.filter((pl.col('uf') == 'SP') & (pl.col('chave') == 'EMBU'))
     assert embu['codigo_ibge'].to_list() == ['3515004']
     assert embu['corrigido'].to_list() == [True]
+
+
+# o log do Spark é escrito por dois jobs; cada um preserva as linhas do outro
+def test_merge_cleaning_log_preserves_other_job(tmp_path):
+
+    import pandas as pd
+
+    from build_silver import merge_cleaning_log
+
+    path = tmp_path / 'log.csv'
+    base = {'linhas_antes': 1, 'linhas_depois': 1, 'linhas_afetadas': 0}
+    acc = pd.DataFrame([{'etapa': 'uf_nula', **base}])
+    fin = pd.DataFrame([{'etapa': 'multa_x', **base}])
+
+    merge_cleaning_log(acc, path, fines=False)
+    merge_cleaning_log(fin, path, fines=True)
+    assert list(pd.read_csv(path)['etapa']) == ['uf_nula', 'multa_x']
+
+    # reexecutar acidentes não apaga as multas
+    merge_cleaning_log(pd.DataFrame([{'etapa': 'granularidade', **base}]), path, fines=False)
+    assert sorted(pd.read_csv(path)['etapa']) == ['granularidade', 'multa_x']
+
+    # reexecutar multas não apaga os acidentes
+    merge_cleaning_log(pd.DataFrame([{'etapa': 'multa_y', **base}]), path, fines=True)
+    assert sorted(pd.read_csv(path)['etapa']) == ['granularidade', 'multa_y']

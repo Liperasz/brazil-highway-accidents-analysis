@@ -278,16 +278,9 @@ def merge_log(new_rows, path):
 
     import pandas as pd
 
-    from build_silver import consolidate_log
+    from build_silver import consolidate_log, merge_cleaning_log
 
-    df_new = consolidate_log(new_rows)
-    path = Path(path)
-    if path.exists():
-        old = pd.read_csv(path)
-        df_new = pd.concat([old[~old['etapa'].str.startswith('multa_')], df_new], ignore_index=True)
-    df_new.to_csv(path, index=False)
-
-    return df_new
+    return merge_cleaning_log(consolidate_log(new_rows), path, fines=True)
 
 
 def main():

@@ -17,7 +17,7 @@ import pandas as pd
 from pyspark import StorageLevel
 from pyspark.sql import functions as F
 
-from build_silver import consolidate_log
+from build_silver import consolidate_log, merge_cleaning_log
 from cleaning_spark import build_municipality_lookup, build_population, clean_dataset
 from common import ACCIDENTS_ALL_CAUSES_SCHEMA, ACCIDENTS_BY_PERSON_SCHEMA, BRONZE, SILVER, get_spark
 from config import METADATA_PATH, PRF_DATASETS
@@ -145,7 +145,7 @@ def main():
         log_rows.append(pop_log)
 
     df_log = consolidate_log(log_rows)
-    df_log.to_csv(args.log, index=False)
+    df_log = merge_cleaning_log(df_log, args.log, fines=False)
 
     elapsed = time.time() - start
     n_stages = save_stages(spark, REPORTS_DIR / 'spark_silver_stages.csv')

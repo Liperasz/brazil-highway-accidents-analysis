@@ -1,4 +1,5 @@
 import argparse
+from pathlib import Path
 
 import pandas as pd
 import polars as pl
@@ -32,6 +33,22 @@ def consolidate_log(log_rows):
     df['pct_afetado'] = (df['linhas_afetadas'] / df['linhas_antes'] * 100).round(2)
 
     return df.reset_index()
+
+
+# junta as linhas novas ao log existente sem apagar as do outro job: cada job é dono só das suas (multa_* = multas, o resto = acidentes)
+def merge_cleaning_log(df_new, path, fines):
+
+    path = Path(path)
+    is_fines = lambda etapa: etapa.astype(str).str.startswith('multa_')
+    if path.exists():
+        old = pd.read_csv(path)
+        # as linhas antigas mantidas são as do outro job
+        keep = old[~is_fines(old['etapa'])] if fines else old[is_fines(old['etapa'])]
+        own = df_new[is_fines(df_new['etapa'])] if fines else df_new[~is_fines(df_new['etapa'])]
+        df_new = pd.concat([keep, own] if fines else [own, keep], ignore_index=True)
+    df_new.to_csv(path, index=False)
+
+    return df_new
 
 
 # taxas por uf e por município a partir da tabela de acidentes (lida em modo lazy)
