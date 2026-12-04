@@ -142,6 +142,11 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 78 | 2026-12-03 | Mapa municipal sempre do Paraná (≥ 10 mil hab.), respeitando só o período | Continuidade com a Parte 1 | Execução |
 | 79 | 2026-12-03 | Mapas sem tiles externos (fundo branco) | O painel roda local, sem depender de internet | Execução |
 | 80 | 2026-12-03 | Conexões configuradas por variáveis de ambiente (no container) com prioridade sobre `.streamlit/secrets.toml` (no host) | O mesmo código roda no container e no host | Execução |
+| 90 | 2026-12-04 | Painel redesenhado com tema escuro ("sala de controle"), propostas geradas no Superdesign e traduzidas para Streamlit (CSS próprio e tema plotly único) | O painel anterior era simples demais para a demonstração ao vivo | Usuário |
+| 91 | 2026-12-04 | Novas visualizações no painel em quatro grupos: quando acontece, quem e com o quê, onde (mapas e trechos) e fiscalização × acidentes, todas consultando os bancos já carregados | Explorar mais a base sem rodar o cluster de novo | Usuário |
+| 92 | 2026-12-04 | Figuras estáticas da Parte 2 ampliadas para 12 a 15; as que não couberem nas 20 páginas vão para anexo | O conjunto de 6 figuras cobria pouco da base | Usuário |
+| 93 | 2026-12-04 | Slides removidos para serem refeitos só depois do novo painel e das novas figuras, quando o usuário pedir | Os slides antigos ficariam desatualizados | Usuário |
+| 94 | 2026-12-04 | Painel em 6 páginas (Visão geral, Quando acontece, Quem e com o quê, Onde, Fiscalização × acidentes, Desempenho), no máximo 4 a 5 cartões por página, organizados em seções com uma frase de conclusão; detalhes ficam em abas dentro do cartão | Pedido do usuário para não poluir a interface e deixar visível o que importa | Usuário |
 
 ## Testes de desempenho
 

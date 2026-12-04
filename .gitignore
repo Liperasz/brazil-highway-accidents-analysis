@@ -23,3 +23,6 @@ metastore_db/
 logs/
 warehouse/results_pg/
 warehouse/results_mongo/
+
+# cache local do Superdesign (contexto e estado de design)
+.superdesign/
