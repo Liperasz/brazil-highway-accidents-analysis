@@ -1,0 +1,17 @@
+{
+  "plano_vencedor": [
+    "GROUP",
+    "COUNT_SCAN [infracao.grupo_1_tempo.ano_1_local.uf_1_tempo.mes_1]"
+  ],
+  "chaves_examinadas": 33880,
+  "documentos_examinados": 0,
+  "documentos_devolvidos_ao_agrupamento": 1,
+  "tempo_ms": 5,
+  "coleção": "infracoes",
+  "filtros": {
+    "infracao.grupo": "Velocidade",
+    "tempo.ano": 2025,
+    "local.uf": "PR",
+    "tempo.mes": 6
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "plano_vencedor": [
+    "GROUP",
+    "COLLSCAN"
+  ],
+  "chaves_examinadas": 0,
+  "documentos_examinados": 92215555,
+  "documentos_devolvidos_ao_agrupamento": 114,
+  "tempo_ms": 70178,
+  "coleção": "infracoes",
+  "filtros": {}
+}

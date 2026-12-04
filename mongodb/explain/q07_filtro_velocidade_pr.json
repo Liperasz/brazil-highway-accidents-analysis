@@ -1,0 +1,17 @@
+{
+  "plano_vencedor": [
+    "GROUP",
+    "IXSCAN [infracao.grupo_1_tempo.ano_1_local.uf_1_tempo.mes_1]"
+  ],
+  "chaves_examinadas": 3808674,
+  "documentos_examinados": 0,
+  "documentos_devolvidos_ao_agrupamento": 19,
+  "tempo_ms": 4787,
+  "coleção": "infracoes",
+  "filtros": {
+    "categoria": "Velocidade",
+    "ufs": [
+      "PR"
+    ]
+  }
+}

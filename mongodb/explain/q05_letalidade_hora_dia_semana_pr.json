@@ -1,0 +1,17 @@
+{
+  "plano_vencedor": [
+    "GROUP",
+    "FETCH",
+    "IXSCAN [local.uf_1_tempo.ano_1_tempo.mes_1]"
+  ],
+  "chaves_examinadas": 505156,
+  "documentos_examinados": 505156,
+  "documentos_devolvidos_ao_agrupamento": 168,
+  "tempo_ms": 1961,
+  "coleção": "acidentes_pessoas",
+  "filtros": {
+    "ufs": [
+      "PR"
+    ]
+  }
+}

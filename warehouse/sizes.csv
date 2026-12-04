@@ -1,0 +1,33 @@
+tecnologia,objeto,tamanho_mb
+postgres,banco,8197.7
+postgres,dw._carga,0.0
+postgres,dw.agg_municipio_ano,4.3
+postgres,dw.agg_trecho_ano,12.8
+postgres,dw.agg_uf_mes,0.8
+postgres,dw.dim_causa,0.3
+postgres,dw.dim_infracao,0.2
+postgres,dw.dim_local,0.6
+postgres,dw.dim_perfil,0.0
+postgres,dw.dim_tempo,0.6
+postgres,dw.dim_trecho,0.7
+postgres,dw.dim_veiculo,0.0
+postgres,dw.fato_acidente_pessoa,398.7
+postgres,dw.fato_infracao,7770.4
+postgres,dw.mv_agg_causa_ano,0.0
+postgres,dw.mv_agg_multas_grupo_ano,0.0
+postgres,dw.mv_agg_uf_ano,0.1
+mongodb,banco (dados),41440.8
+mongodb,banco (armazenado em disco),7765.1
+mongodb,banco (índices),3999.8
+mongodb,acidentes_pessoas (armazenado em disco),606
+mongodb,acidentes_pessoas (índices),166
+mongodb,agg_municipio_ano (armazenado em disco),1
+mongodb,agg_municipio_ano (índices),0
+mongodb,agg_trecho_ano (armazenado em disco),3
+mongodb,agg_trecho_ano (índices),2
+mongodb,agg_uf_mes (armazenado em disco),0
+mongodb,agg_uf_mes (índices),0
+mongodb,dim_infracao (armazenado em disco),0
+mongodb,dim_infracao (índices),0
+mongodb,infracoes (armazenado em disco),7152
+mongodb,infracoes (índices),3830

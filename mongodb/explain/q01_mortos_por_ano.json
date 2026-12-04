@@ -1,0 +1,13 @@
+{
+  "plano_vencedor": [
+    "GROUP",
+    "GROUP",
+    "COLLSCAN"
+  ],
+  "chaves_examinadas": 0,
+  "documentos_examinados": 4878875,
+  "documentos_devolvidos_ao_agrupamento": 19,
+  "tempo_ms": 68128,
+  "coleção": "acidentes_pessoas",
+  "filtros": {}
+}

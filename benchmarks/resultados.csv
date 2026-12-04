@@ -11,3 +11,24 @@ E0,Spark,CSV,"1/19 (ano 2024, todas as causas)",2,2,5.46,leitura + max(length) d
 E0,Spark,CSV,"1/19 (ano 2024, todas as causas)",2,3,5.79,leitura + max(length) de todas as colunas com inferSchema,,,603839,,inferSchema
 E0,Spark,CSV,"1/19 (ano 2024, todas as causas)",2,4,5.59,leitura + max(length) de todas as colunas com inferSchema,,,603839,,inferSchema
 E0,Spark,CSV,"1/19 (ano 2024, todas as causas)",2,5,5.35,leitura + max(length) de todas as colunas com inferSchema,,,603839,,inferSchema
+L1,postgres,postgres,1.0,-,0,0.03,dim_tempo,,,6941,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,0.01,dim_local,,,5599,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,0.01,dim_trecho,,,9315,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,0.0,dim_veiculo,,,8,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,0.01,dim_causa,,,1492,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,0.0,dim_perfil,,,86,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,0.01,dim_infracao,,,1091,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,7.8,fato_acidente_pessoa,,,4878875,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L2,mongodb,documento,1.0,-,1,0.38,agg_uf_mes,,,6156,,"carga em Python (pyarrow), lotes de 10 mil"
+L2,mongodb,documento,1.0,-,1,1.3,agg_trecho_ano,,,121133,,"carga em Python (pyarrow), lotes de 10 mil"
+L2,mongodb,documento,1.0,-,1,0.66,agg_municipio_ano,,,39665,,"carga em Python (pyarrow), lotes de 10 mil"
+L2,mongodb,documento,1.0,-,1,0.05,dim_infracao,,,1090,,"carga em Python (pyarrow), lotes de 10 mil"
+L1,postgres,postgres,1.0,-,0,153.42,fato_infracao,,,92215555,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,0.03,agg_uf_mes,,,6156,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,0.14,agg_trecho_ano,,,121133,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,0.07,agg_municipio_ano,,,39665,,"COPY csv via pyarrow, sem índices, synchronous_commit=off"
+L1,postgres,postgres,1.0,-,0,246.23,pos_carga,,,,,PKs + índices + FKs (NOT VALID/VALIDATE) + views materializadas + ANALYZE
+L2,mongodb,documento,1.0,-,1,110.41,acidentes_pessoas,,,4878875,,soma do tempo dos arquivos (3 processos; parede total 679s para as duas coleções)
+L2,mongodb,documento,1.0,-,1,1922.8,infracoes,,,92215555,,soma do tempo dos arquivos (3 processos; parede total 679s para as duas coleções)
+L2,mongodb,documento,1.0,-,1,28.19,acidentes_pessoas.indices,,,4878875,,criação dos índices após a carga
+L2,mongodb,documento,1.0,-,1,873.12,infracoes.indices,,,92215555,,criação dos índices após a carga
