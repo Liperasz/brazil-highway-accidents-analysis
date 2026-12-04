@@ -2,15 +2,19 @@ import datetime
 
 import pytest
 
-pytest.importorskip('pyspark')
+from queries_io import load_queries
 
-from gold import (
-    build_agg_uf_mes,
-    build_dimensions,
-    build_fact_acidente_pessoa,
-    build_fact_infracao,
-    UF_IBGE
-)
+# sem pyspark (host) os testes Spark são pulados pela fixture spark; os testes de queries_io rodam em qualquer ambiente
+try:
+    from gold import (
+        build_agg_uf_mes,
+        build_dimensions,
+        build_fact_acidente_pessoa,
+        build_fact_infracao,
+        UF_IBGE
+    )
+except ImportError:
+    pass
 
 D = datetime.date
 
@@ -110,3 +114,14 @@ def test_fact_counts_preserved(spark):
     fact = build_fact_acidente_pessoa(df_people, dims)
     assert fact.where('sk_causa is null or sk_perfil is null or sk_trecho is null or sk_veiculo is null').count() == 0
     assert fact.agg({'morto': 'sum'}).collect()[0][0] == 1
+
+
+def test_load_queries_parses_names(tmp_path):
+
+    path = tmp_path / 'q.sql'
+    path.write_text('-- cabeçalho solto\n-- name: q01_um\nselect 1 as a\nfrom t;\n\n-- name: q02_dois\n-- comentário\nselect 2;\n')
+    queries = load_queries(path)
+
+    assert list(queries) == ['q01_um', 'q02_dois']
+    assert queries['q01_um'] == 'select 1 as a\nfrom t'
+    assert queries['q02_dois'].endswith('select 2')
