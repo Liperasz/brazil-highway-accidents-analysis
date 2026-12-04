@@ -14,7 +14,7 @@
   },
   {
    "t": "p",
-   "texto": "A arquitetura segue o modelo medalhão: os arquivos originais ficam em um HDFS de três máquinas, o Spark 3.5.6 sobre YARN gera as camadas Silver e Gold, e a Gold, uma constelação com duas tabelas fato e sete dimensões, é carregada em um PostgreSQL e em um MongoDB locais, que alimentam um painel Streamlit. As três principais conclusões são:"
+   "texto": "A arquitetura segue o modelo medalhão: os arquivos originais ficam em um HDFS com um nó mestre e dois workers em contêineres Docker, todos no mesmo computador, o Spark 3.5.6 sobre YARN gera as camadas Silver e Gold, e a Gold, uma constelação com duas tabelas fato e sete dimensões, é carregada em um PostgreSQL e em um MongoDB locais, que alimentam um painel Streamlit. As três principais conclusões são:"
   },
   {
    "t": "lista",
