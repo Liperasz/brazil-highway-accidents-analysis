@@ -61,5 +61,11 @@ SELECT uf, max(regiao) AS regiao, ano, sum(acidentes) AS acidentes, sum(mortos) 
        round(100000.0 * sum(mortos) / nullif(max(populacao), 0), 4) AS taxa_mortos_100k
 FROM agg_uf_mes GROUP BY uf, ano;
 
+-- multas por UF, grupo de infração e ano (painel: gráfico de multas por grupo com filtro de UF, sem varrer 92 milhões de linhas)
+CREATE MATERIALIZED VIEW IF NOT EXISTS mv_agg_multas_uf_grupo_ano AS
+SELECT l.uf, f.ano, coalesce(i.infracao_grupo, 'Não informado') AS infracao_grupo, sum(f.qtd) AS multas
+FROM fato_infracao f JOIN dim_local l ON l.sk_local = f.sk_local JOIN dim_infracao i ON i.sk_infracao = f.sk_infracao
+GROUP BY l.uf, f.ano, coalesce(i.infracao_grupo, 'Não informado');
+
 GRANT SELECT ON ALL TABLES IN SCHEMA dw TO painel;
 ANALYZE;

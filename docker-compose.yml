@@ -127,8 +127,14 @@ services:
     profiles: [app]
     mem_limit: 512m
     ports: ["127.0.0.1:8501:8501"]
+    # só o necessário, somente leitura (o painel nunca grava)
     volumes:
-      - .:/workspace
+      - ./app:/workspace/app:ro
+      - ./mongodb:/workspace/mongodb:ro
+      - ./benchmarks:/workspace/benchmarks:ro
+      - ./warehouse/sizes.csv:/workspace/warehouse/sizes.csv:ro
+      - ./data/bronze/ibge/geo:/workspace/data/bronze/ibge/geo:ro
+      - ./.streamlit:/workspace/.streamlit:ro
     environment:
       PG_HOST: postgres
       PG_PORT: 5432

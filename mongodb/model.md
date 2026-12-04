@@ -9,6 +9,7 @@ O MongoDB local (imagem `mongo:8`, banco `dw_acidentes_prf`) faz o papel do Atla
 | `acidentes_pessoas` | 4.878.875 | um documento por pessoa envolvida (linha de `fato_acidente_pessoa`) |
 | `infracoes` | 92.215.555 | um documento por multa (linha de `fato_infracao`) |
 | `agg_uf_mes`, `agg_trecho_ano`, `agg_municipio_ano` | 6.156 / 121.133 / 39.665 | agregados do gold, planos (uma linha do Parquet = um documento) |
+| `agg_multas_uf_grupo_ano` | 3.037 | multas por UF, grupo de infração e ano (criada por `mongodb/agg_multas.py`; serve o painel sem varrer `infracoes`) |
 | `dim_infracao` | 1.090 | descrição completa de cada enquadramento, referenciada por `infracao.sk` |
 | `_carga` | uma por arquivo Parquet | estado da carga (retomada) |
 

@@ -1,0 +1,34 @@
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+import ui
+
+st.set_page_config(page_title='Desempenho', layout='wide')
+st.title('Desempenho')
+st.caption('Medidas dos experimentos (benchmarks/resultados.csv) e tamanhos dos bancos (warehouse/sizes.csv); lidas dos arquivos, sem consultar os bancos.')
+
+res = pd.read_csv(ui.ROOT / 'benchmarks' / 'resultados.csv')
+if res.empty:
+    st.info('Sem dados para os filtros')
+else:
+    # genérico: uma aba por experimento presente no arquivo; experimentos novos aparecem sozinhos
+    exps = list(dict.fromkeys(res.experimento))
+    for aba, exp in zip(st.tabs(exps), exps):
+        with aba:
+            d = res[res.experimento == exp]
+            if 'observacao' in d and d.observacao.eq('aquecimento').any():
+                d = d[d.observacao != 'aquecimento']  # a primeira repetição é aquecimento
+            g = d.groupby(['tecnologia', 'formato', 'consulta'], as_index=False).agg(tempo_s=('tempo_s', 'mean'), execucoes=('tempo_s', 'size'),
+                                                                                 linhas=('linhas_resultado', 'max'))
+            g['rotulo'] = g.consulta.str.slice(0, 60)
+            st.plotly_chart(px.bar(g, y='rotulo', x='tempo_s', color='tecnologia', orientation='h', log_x=True, hover_data=['formato', 'execucoes', 'linhas'],
+                                   labels={'tempo_s': 'Tempo médio (s, escala log)', 'rotulo': ''}, title=f'Experimento {exp}: tempo médio por item'),
+                            width='stretch')
+            st.dataframe(g.drop(columns='rotulo').round(2), width='stretch', hide_index=True)
+
+st.subheader('Tamanho dos bancos')
+tam = pd.read_csv(ui.ROOT / 'warehouse' / 'sizes.csv')
+tam = tam[tam.tamanho_mb > 0]
+st.plotly_chart(px.bar(tam, y='objeto', x='tamanho_mb', color='tecnologia', orientation='h', log_x=True, height=max(400, 22 * len(tam)),
+                       labels={'tamanho_mb': 'Tamanho (MB, escala log)', 'objeto': ''}), width='stretch')
