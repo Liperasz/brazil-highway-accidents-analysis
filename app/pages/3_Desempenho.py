@@ -16,8 +16,9 @@ else:
     for aba, exp in zip(st.tabs(exps), exps):
         with aba:
             d = res[res.experimento == exp]
-            if 'observacao' in d and d.observacao.eq('aquecimento').any():
-                d = d[d.observacao != 'aquecimento']  # a primeira repetição é aquecimento
+            if 'observacao' in d:
+                # a observação de aquecimento começa com "aquecimento; ..."; "contains" pegaria linhas do mongo que citam "aquecimento descartado"
+                d = d[~d.observacao.fillna('').astype(str).str.startswith('aquecimento')]
             g = d.groupby(['tecnologia', 'formato', 'consulta'], as_index=False).agg(tempo_s=('tempo_s', 'mean'), execucoes=('tempo_s', 'size'),
                                                                                  linhas=('linhas_resultado', 'max'))
             g['rotulo'] = g.consulta.str.slice(0, 60)
