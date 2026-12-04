@@ -130,3 +130,15 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 71 | 2026-12-03 | Índices criados depois da carga, incluindo um quinto índice composto (grupo, ano, UF, mês) que cobre a q10 | Carga mais rápida; consulta coberta pelo índice | Execução |
 | 72 | 2026-12-03 | q08 sem NTILE nativo: ordena, monta um array e aplica a fórmula do NTILE; q10 com `$unionWith` em vez de `$lookup` por linha | O MongoDB não tem NTILE; `$lookup` por linha em 92 mi documentos seria inviável | Execução |
 | 73 | 2026-12-03 | O painel sempre filtra por ano e UF no MongoDB | Consultas sem filtro varrem as 92 mi multas (~1 min) | Execução |
+
+## Painel Streamlit
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 74 | 2026-12-03 | Novo agregado de multas por UF, grupo e ano nos dois bancos (`agg_multas_uf_grupo_ano` no Mongo, `mv_agg_multas_uf_grupo_ano` no Postgres) | Filtrar multas por UF no painel sem varrer 92 milhões de linhas | Execução |
+| 75 | 2026-12-03 | Indicadores sem categoria vêm de `agg_uf_mes`; com categoria de causa, vêm da fato filtrada no banco | Respostas rápidas e filtros sempre aplicados no WHERE/$match | Execução |
+| 76 | 2026-12-03 | Taxa do período = mortos / soma das populações anuais × 100 mil (média anual) | Não somar a população repetida em cada mês | Execução |
+| 77 | 2026-12-03 | Multas e população não dependem do filtro de causa (aviso na tela); a aba de multas tem seletor próprio de grupo de infração | Causa é atributo só dos acidentes | Execução |
+| 78 | 2026-12-03 | Mapa municipal sempre do Paraná (≥ 10 mil hab.), respeitando só o período | Continuidade com a Parte 1 | Execução |
+| 79 | 2026-12-03 | Mapas sem tiles externos (fundo branco) | O painel roda local, sem depender de internet | Execução |
+| 80 | 2026-12-03 | Conexões configuradas por variáveis de ambiente (no container) com prioridade sobre `.streamlit/secrets.toml` (no host) | O mesmo código roda no container e no host | Execução |
