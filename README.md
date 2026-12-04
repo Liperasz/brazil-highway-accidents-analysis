@@ -6,12 +6,12 @@ A Parte 2 leva a mesma base, ampliada com as multas da PRF (99,7 milhões de lin
 
 ## Estrutura
 
-Para a apresentação basta abrir `reports/part2/slides_part2.pptx` e o painel (seção "Painel" da Parte 2). O que cada pasta guarda:
+O que cada pasta guarda:
 
 ```
 reports/                    tudo o que é entregue ou lido por alguém
   part1/                    proposta, dicionário de dados e relatório final da Parte 1 (PDF)
-  part2/                    relatório integrado (PDF), slides (pptx e PDF) e decisions_part2.md (as 89 decisões)
+  part2/                    relatório integrado (PDF) e decisions_part2.md (as 89 decisões)
   figures/
     part1/                  figuras da Parte 1 (notebook 04)
     part2/                  figuras analíticas da Parte 2, diagrama do modelo e o gráfico interativo (notebook 10)
