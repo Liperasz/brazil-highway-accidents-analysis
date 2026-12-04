@@ -87,6 +87,10 @@ services:
     profiles: [serving]
     restart: unless-stopped
     mem_limit: 2g
+    # ajuste para carga em massa dentro de 2 GB: buffers moderados, WAL grande e checkpoints espaçados
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "maintenance_work_mem=512MB", "-c", "work_mem=32MB",
+              "-c", "effective_cache_size=1GB", "-c", "max_wal_size=8GB", "-c", "checkpoint_timeout=30min",
+              "-c", "max_parallel_workers_per_gather=2", "-c", "max_parallel_maintenance_workers=2"]
     ports: ["127.0.0.1:5432:5432"]
     environment:
       POSTGRES_DB: ${PG_DB:-prf}

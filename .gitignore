@@ -21,3 +21,4 @@ reports/*.docx
 warehouse/results/
 metastore_db/
 logs/
+warehouse/results_pg/

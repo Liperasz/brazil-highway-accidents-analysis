@@ -1,0 +1,21 @@
+Incremental Sort  (cost=164.49..166.40 rows=27 width=115) (actual time=0.630..0.632 rows=27 loops=1)
+  Sort Key: (round(((100000.0 * sum(mortos)) / (max(populacao))::numeric), 4)) DESC, uf
+  Presorted Key: (round(((100000.0 * sum(mortos)) / (max(populacao))::numeric), 4))
+  Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+  Buffers: shared hit=83
+  ->  WindowAgg  (cost=164.46..165.18 rows=27 width=115) (actual time=0.603..0.617 rows=27 loops=1)
+        Buffers: shared hit=83
+        ->  Sort  (cost=164.44..164.51 rows=27 width=107) (actual time=0.599..0.601 rows=27 loops=1)
+              Sort Key: (round(((100000.0 * sum(mortos)) / (max(populacao))::numeric), 4)) DESC
+              Sort Method: quicksort  Memory: 26kB
+              Buffers: shared hit=83
+              ->  HashAggregate  (cost=163.19..163.80 rows=27 width=107) (actual time=0.577..0.589 rows=27 loops=1)
+                    Group Key: uf
+                    Batches: 1  Memory Usage: 24kB
+                    Buffers: shared hit=83
+                    ->  Seq Scan on agg_uf_mes a  (cost=0.00..159.95 rows=324 width=27) (actual time=0.032..0.481 rows=324 loops=1)
+                          Filter: (ano = 2025)
+                          Rows Removed by Filter: 5832
+                          Buffers: shared hit=83
+Planning Time: 0.125 ms
+Execution Time: 0.686 ms

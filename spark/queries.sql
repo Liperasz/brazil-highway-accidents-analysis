@@ -130,7 +130,7 @@ group by q.quartil
 order by q.quartil;
 
 -- name: q09_top10_municipios_pr_taxa_2025
--- 10 municípios do Paraná com maior taxa de mortos por 100 mil habitantes em 2025 (sem corte de população mínima)
+-- 10 municípios do Paraná com maior taxa de mortos por 100 mil habitantes em 2025 (só municípios com 10 mil habitantes ou mais, critério da Parte 1)
 select
     replace(m.municipio, ' - ' || m.uf, '') as municipio,
     m.codigo_ibge,
@@ -138,7 +138,7 @@ select
     m.populacao,
     round(100000.0 * m.mortos / m.populacao, 4) as taxa_mortos_100k
 from agg_municipio_ano m
-where m.uf = 'PR' and m.ano = 2025 and m.populacao > 0
+where m.uf = 'PR' and m.ano = 2025 and m.populacao >= 10000
 order by taxa_mortos_100k desc, m.codigo_ibge
 limit 10;
 

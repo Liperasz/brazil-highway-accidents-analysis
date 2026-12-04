@@ -1,0 +1,21 @@
+Limit  (cost=1511.22..1511.25 rows=10 width=74) (actual time=1.941..1.943 rows=10 loops=1)
+  Buffers: shared hit=93
+  ->  Sort  (cost=1511.22..1519.50 rows=3312 width=74) (actual time=1.940..1.941 rows=10 loops=1)
+        Sort Key: (sum(mortos)) DESC, br, km_inicio
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=93
+        ->  HashAggregate  (cost=1381.69..1439.65 rows=3312 width=74) (actual time=1.696..1.826 rows=543 loops=1)
+              Group Key: br, km_inicio
+              Batches: 1  Memory Usage: 241kB
+              Buffers: shared hit=93
+              ->  Bitmap Heap Scan on agg_trecho_ano a  (cost=108.97..1343.61 rows=3808 width=22) (actual time=0.194..0.835 rows=3858 loops=1)
+                    Recheck Cond: ((uf = 'PR'::text) AND (ano >= 2017) AND (ano <= 2025))
+                    Heap Blocks: exact=75
+                    Buffers: shared hit=93
+                    ->  Bitmap Index Scan on ix_agg_trecho  (cost=0.00..108.02 rows=3808 width=0) (actual time=0.177..0.177 rows=3858 loops=1)
+                          Index Cond: ((uf = 'PR'::text) AND (ano >= 2017) AND (ano <= 2025))
+                          Buffers: shared hit=18
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.152 ms
+Execution Time: 1.977 ms

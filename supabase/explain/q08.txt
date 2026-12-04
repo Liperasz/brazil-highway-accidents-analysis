@@ -1,0 +1,37 @@
+Sort  (cost=7948.38..7948.88 rows=200 width=172) (actual time=100.250..100.255 rows=4 loops=1)
+  Sort Key: (ntile(4) OVER (?))
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2336
+  ->  HashAggregate  (cost=7936.24..7940.74 rows=200 width=172) (actual time=100.213..100.220 rows=4 loops=1)
+        Group Key: ntile(4) OVER (?)
+        Batches: 1  Memory Usage: 40kB
+        Buffers: shared hit=2336
+        ->  WindowAgg  (cost=7330.62..7633.42 rows=12113 width=85) (actual time=96.982..98.192 rows=9314 loops=1)
+              Buffers: shared hit=2336
+              ->  Sort  (cost=7330.59..7360.87 rows=12113 width=81) (actual time=95.841..96.249 rows=9314 loops=1)
+                    Sort Key: (sum(a.infracoes)), a.uf, a.br, a.km_inicio
+                    Sort Method: quicksort  Memory: 821kB
+                    Buffers: shared hit=2336
+                    ->  HashAggregate  (cost=6327.38..6509.07 rows=12113 width=81) (actual time=85.544..88.889 rows=9314 loops=1)
+                          Group Key: a.uf, a.br, a.km_inicio
+                          Batches: 1  Memory Usage: 4497kB
+                          Buffers: shared hit=2336
+                          ->  Hash Join  (cost=2985.36..5753.58 rows=38253 width=25) (actual time=25.604..56.158 rows=121133 loops=1)
+                                Hash Cond: (a.ano = agg_trecho_ano.ano)
+                                Buffers: shared hit=2336
+                                ->  Seq Scan on agg_trecho_ano a  (cost=0.00..2379.33 rows=121133 width=27) (actual time=0.010..6.600 rows=121133 loops=1)
+                                      Buffers: shared hit=1168
+                                ->  Hash  (cost=2985.28..2985.28 rows=6 width=2) (actual time=25.575..25.576 rows=19 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      Buffers: shared hit=1168
+                                      ->  HashAggregate  (cost=2984.99..2985.28 rows=6 width=2) (actual time=25.562..25.567 rows=19 loops=1)
+                                            Group Key: agg_trecho_ano.ano
+                                            Filter: (sum(agg_trecho_ano.infracoes) > '0'::numeric)
+                                            Batches: 1  Memory Usage: 24kB
+                                            Buffers: shared hit=1168
+                                            ->  Seq Scan on agg_trecho_ano  (cost=0.00..2379.33 rows=121133 width=10) (actual time=0.001..6.903 rows=121133 loops=1)
+                                                  Buffers: shared hit=1168
+Planning:
+  Buffers: shared hit=1
+Planning Time: 1.340 ms
+Execution Time: 100.608 ms
