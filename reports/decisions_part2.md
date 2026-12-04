@@ -84,3 +84,10 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 38 | 2026-12-03 | Membro "Não informado" (chave negativa) em cada dimensão; nenhuma linha da fato é descartada por chave ausente | Mantém os totais iguais aos da Silver | Execução (aprovado) |
 | 39 | 2026-12-03 | 3 agregados: `agg_uf_mes`, `agg_trecho_ano`, `agg_municipio_ano` (taxas por 100 mil hab.) | Indicadores principais do painel e das consultas | Usuário |
 | 40 | 2026-12-03 | 10 consultas analíticas (mortos/ano, taxa por UF, PR × regiões, letalidade por causa, por hora × dia, trechos PR, multas por grupo, quartis de fiscalização × mortos, municípios PR, velocidade × acidentes) | Respondem às perguntas da Parte 1 e à pergunta nova fiscalização × acidentes | Usuário |
+| 48 | 2026-12-03 | Agregados calculados a partir da Silver, não das fatos | Preserva a UF mesmo quando o município é desconhecido (chave -1 na fato) | Execução |
+| 49 | 2026-12-03 | `dim_tempo` gerada como calendário fixo 2007-01-01 a 2025-12-31 (6.941 linhas com o membro -1) | Todas as datas existem na dimensão, mesmo sem ocorrência | Execução |
+| 50 | 2026-12-03 | Trecho = [km_inicio, km_inicio + 10) por UF e BR | Faixa de 10 km igual para acidentes e multas | Execução |
+| 51 | 2026-12-03 | Combinação parcialmente nula em causa, perfil e infração vira membro próprio; tudo nulo vira -1 | Nenhuma linha perdida e o nulo continua visível | Execução |
+| 52 | 2026-12-03 | `fato_infracao` sem o número do auto (não há dimensão degenerada) | 92 milhões de textos sem uso analítico; a deduplicação já foi feita na Silver | Execução |
+| 53 | 2026-12-03 | Taxas de `agg_uf_mes` = valor do mês / população anual × 100 mil (taxa mensal, não anualizada) | Somando os 12 meses chega-se à taxa anual | Execução |
+| 54 | 2026-12-03 | Catálogo em Derby embutido aceita uma sessão por vez (job ou notebook) | Consequência da decisão nº 9; documentado no job e no notebook | Execução |
