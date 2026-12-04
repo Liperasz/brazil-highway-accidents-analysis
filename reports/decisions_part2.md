@@ -142,3 +142,16 @@ Todas as decisões tomadas na Parte 2, na ordem em que foram tomadas, para entra
 | 78 | 2026-12-03 | Mapa municipal sempre do Paraná (≥ 10 mil hab.), respeitando só o período | Continuidade com a Parte 1 | Execução |
 | 79 | 2026-12-03 | Mapas sem tiles externos (fundo branco) | O painel roda local, sem depender de internet | Execução |
 | 80 | 2026-12-03 | Conexões configuradas por variáveis de ambiente (no container) com prioridade sobre `.streamlit/secrets.toml` (no host) | O mesmo código roda no container e no host | Execução |
+
+## Testes de desempenho
+
+| # | Data | Decisão | Justificativa | Quem |
+|---|---|---|---|---|
+| 81 | 2026-12-04 | Fração de dados do E1 = conjunto de anos pela participação nas linhas (0,1 = 2025; 0,5 = 2018-2025; 1,0 = tudo) | Mesma entrada nos dois motores, sem amostragem aleatória | Execução |
+| 82 | 2026-12-04 | Um app Spark novo por repetição; no E4, um app por repetição com as 10 consultas em sequência (cache limpo entre elas) | Isola caches sem pagar 10 subidas por repetição; tempo de subida registrado à parte | Execução |
+| 83 | 2026-12-04 | E2 com executores de 1 núcleo e 768 MB (+256 MB) para caber 1, 2 e 4 executores nos 2 workers | Limite de 3 GB por worker | Execução |
+| 84 | 2026-12-04 | Jobs locais (pandas/polars) em processo próprio com limite de 8 GB de memória | O pandas falha de forma limpa (`falha_memoria`) sem travar a máquina | Execução |
+| 85 | 2026-12-04 | E6 com as mesmas 4 colunas e a mesma agregação nos três motores, lendo o mesmo Parquet | Comparação justa entre pandas, polars e PySpark | Execução |
+| 86 | 2026-12-04 | E1 mantido como está (Spark lê o CSV do HDFS, polars lê o Parquet local da Bronze da Parte 1); a comparação justa de motor é o E6 | Refazer o E1 com a mesma entrada não cabia no prazo; a diferença de entrada é descrita no relatório | Execução |
+| 87 | 2026-12-04 | `planCacheClear` do Mongo não aplicado; a 1ª repetição (aquecimento) é descartada; cache do sistema operacional não é limpo | O usuário leitor não tem permissão e não se usou o usuário root | Execução |
+| 88 | 2026-12-04 | Tempo do servidor medido depois da medida do cliente (EXPLAIN ANALYZE no PG, explain executionStats no Mongo) | Não distorcer o tempo do cliente | Execução |
